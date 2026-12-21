@@ -3,8 +3,144 @@
 Kerangka proyek untuk dikerjakan enam orang. **Frontend (tampilan + routing) sudah jadi**,
 backend baru berupa kerangka kosong yang tiap berkasnya berisi komentar tentang apa yang harus ditulis.
 
+**Isi README:** 1. Struktur folder dan arsitektur · 2. Pembagian tugas (26 class, 6 paket, file per anggota) · 3. Tools · 4. Cara menjalankan (Terminal, VS Code, NetBeans) · 4b. Kerja bersama lewat GitHub.
+
 ---------------------------------------------------------------------------
-## 1. Tools yang dibutuhkan
+## 1. Struktur folder dan arsitektur (MVC: Servlet + JSP + JDBC)
+
+Seperti TP13/TP15: **Model - View (JSP) - Controller (Servlet)**, akses database lewat **JDBC**.
+
+Keterangan penanda:
+- **[ISI]** = folder/berkas yang harus diisi anggota (sekarang masih kerangka berisi komentar `TODO`).
+- **[JADI]** = sudah selesai, cukup dipakai; jangan diubah tanpa kabar ke kelompok.
+- **[HAPUS]** = scaffolding sementara, hapus setelah data asli jalan.
+
+```
+rentwear-starter
+├─ pom.xml                              [JADI]  packaging war + library (Java EE 7, MySQL 5.1, BCrypt)
+├─ README.md                            [JADI]
+├─ SQL-TEMPLATE.md                      [JADI]  penjelasan kolom tiap tabel
+├─ database/rentwear.sql                [JADI]  skema 9 tabel + data uji, dijalankan sekali di phpMyAdmin
+├─ .gitignore                           [JADI]
+└─ src/main
+   ├─ java/rentwear
+   │  ├─ Server.java                    [JADI]  titik masuk: menyalakan Tomcat tertanam, jangan diubah
+   │  ├─ config/                        [JADI]
+   │  │  ├─ Koneksi.java                koneksi JDBC ke MySQL: Koneksi.buka()
+   │  │  └─ Tampilan.java               pembantu JSP: h() aman HTML, rupiah() format Rp150.000
+   │  ├─ exception/                     [JADI]  penanganan galat -> tampil di galat.jsp
+   │  │  ├─ BisnisException.java           galat aturan bisnis (stok habis, data tidak ada, akses ditolak)
+   │  │  └─ PenangananError.java           menangkap galat dan menampilkannya di galat.jsp
+   │  ├─ dev/                           [HAPUS] DataTiruan (data tiruan sementara)
+   │  │
+   │  ├─ model/                         [ISI]   26 class (lihat bagian 2) + logika OOP; class yang butuh
+   │  │                                         database memakai JDBC langsung (Koneksi.buka(), PreparedStatement)
+   │  └─ controller/                    [ISI]   Servlet (@WebServlet): rute sudah ada, isi method masih TODO
+   │     ├─ BaseServlet.java            [JADI]  pembantu: cek peran, tampil JSP, redirect, pesan
+   │     └─ DevServlet.java             [HAPUS] login tiruan /dev/masuk?peran=...
+   │
+   ├─ webapp                            [JADI]  View + berkas statis
+   │  ├─ style.css, site.js, img/       berkas statis (alamat /style.css, /img/...). Tampilan memakai Bootstrap 5 (CDN di header.jsp); style.css hanya tambahan kecil
+   │  └─ WEB-INF/views                  JSP, tinggal disambung ke data asli
+   │     ├─ layout/                     header.jsp, footer.jsp
+   │     ├─ katalog, produk-detail, login, daftar, profil, ukuran, riwayat, struk, galat (.jsp)
+   │     └─ admin/                      dashboard, produk, kalender, transaksi (.jsp)
+
+src/test/java/rentwear                  [ISI]   opsional: uji kelasmu (JUnit)
+```
+
+Ringkas: yang kamu kerjakan hanya dua folder di `src/main/java/rentwear/` (`model` dan `controller`), ditambah sedikit penyesuaian JSP di bagian milik paketmu. Tidak ada service, repository, atau DTO: class model langsung memakai JDBC.
+
+### Contoh JDBC (standar penulisan untuk semua anggota)
+Selalu memakai `Connection`, `PreparedStatement`, dan `ResultSet` di dalam try-with-resources, dengan tanda `?` (jangan menggabungkan string SQL):
+```java
+try (Connection c = Koneksi.buka();
+     PreparedStatement ps = c.prepareStatement("SELECT * FROM produk WHERE id_produk = ?")) {
+
+    ps.setInt(1, id);
+
+    ResultSet rs = ps.executeQuery();
+    if (rs.next()) {
+        String nama = rs.getString("nama");
+        double harga = rs.getDouble("harga_dasar");
+    }
+}
+```
+Untuk INSERT / UPDATE / DELETE pakai `ps.executeUpdate()`. Proses yang mengubah beberapa tabel sekaligus memakai transaksi (contoh di komentar `Koneksi.java`).
+
+Kata sandi: `BCrypt.hashpw(sandi, BCrypt.gensalt())` saat daftar dan `BCrypt.checkpw(sandi, hash)` saat login (`org.mindrot.jbcrypt.BCrypt`).
+
+### Halaman dan route per paket
+
+| Paket | Servlet | Route | JSP |
+|---|---|---|---|
+| 1 Akun | `AuthServlet` | `/login`, `/daftar`, `/keluar`, `/profil` | login, daftar, profil | `AuthServlet`, JDBC tabel `pengguna`, registrasi, login, logout, ubah profil, hash password BCrypt, session, validasi hak akses, dan method penghubung Pelanggan/Admin. 
+| 2 Produk & Katalog | `KatalogServlet`, `AdminProdukServlet` | `/`, `/produk?id=`, `/admin/produk` (+ `/admin/produk/hapus`) | katalog (cari, filter, urut), produk-detail, admin/produk | `KatalogServlet`, `AdminProdukServlet`, JDBC tabel `produk`, CRUD pakaian, pencarian, filter, pengurutan harga, polymorphism tarif, serta integrasi katalog dengan stok dan rekomendasi ukuran. 
+| 3 Ketersediaan | `AdminStokServlet` | `/admin/kalender?id=`, `/admin/kalender/stok` | admin/kalender; bagian stok per ukuran di produk-detail | `AdminStokServlet`, JDBC tabel `stok_produk` dan `jadwal_sewa`, pengelolaan stok per ukuran, penandaan stok rusak, pemeriksaan bentrok jadwal, reservasi, pelepasan reservasi, dan kalender penyewaan. 
+| 4 Ukuran | `UkuranServlet` | `/ukuran` | ukuran; bagian rekomendasi ukuran di produk-detail; filter "sesuai ukuran saya" di katalog | `UkuranServlet`, JDBC tabel `ukuran_pelanggan`, validasi ukuran tubuh, rekomendasi ukuran berdasarkan jenis pakaian, peringatan ketidakcocokan ukuran, serta penyediaan logika kecocokan untuk filter katalog dan pemesanan. 
+| 5 Penyewaan | `SewaServlet`, `AdminSewaServlet` | `/sewa`, `/sewa/batal`, `/riwayat`, `/admin`, `/admin/sewa/serahkan`, `/admin/sewa/kembali` | riwayat, admin/dashboard | `SewaServlet`, `AdminSewaServlet`, JDBC tabel `penyewaan`, `item_sewa`, dan `data_pengembalian`, checkout, riwayat, perubahan status, pembatalan, penyerahan pakaian, pengembalian, dan perhitungan denda. 
+| 6 Pembayaran | `PembayaranServlet`, `AdminTransaksiServlet` | `/sewa/bayar`, `/transaksi/struk?id=`, `/admin/transaksi`, `/admin/transaksi/verifikasi` | struk, bagian bayar di riwayat, admin/transaksi | `PembayaranServlet`, `AdminTransaksiServlet`, JDBC tabel `transaksi`, simulasi pembayaran, unggah bukti transfer, verifikasi transaksi, pembuatan struk, dan integrasi status pembayaran dengan status penyewaan. 
+
+Catatan: route `/ukuran` (FR-08) sengaja dipisah ke `UkuranServlet` supaya Paket 1 (`AuthServlet`) dan Paket 4 tidak mengedit berkas yang sama.
+Id dikirim sebagai parameter (`?id=5`); di servlet dibaca dengan `id(req)`.
+
+Tiap servlet berisi komentar `PJ:` dan `TODO:`. Satu JSP boleh disentuh beberapa orang (mis. `riwayat.jsp`
+dipegang Paket 5, tetapi bagian bayarnya milik Paket 6; `produk-detail.jsp` dipegang Paket 2, tetapi bagian stok milik Paket 3 dan rekomendasi ukuran milik Paket 4); sepakati sebelum mengubah bagian orang lain.
+
+---------------------------------------------------------------------------
+## 2. Pembagian 26 class untuk 6 paket
+
+Mengikuti Tabel 3.9 proposal (urutan paket = urutan anggota di laporan).
+
+| Paket | PJ | Modul / FR | Class | Pekerjaan tambahan |
+|---|---|---|---|---|
+| 1 Akun | Nur Afni | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthServlet`, JDBC tabel `pengguna`, registrasi, login, logout, ubah profil, hash password BCrypt, session, validasi hak akses, dan method penghubung Pelanggan/Admin. |
+| 2 Produk & Katalog | Milla | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | `KatalogServlet`, `AdminProdukServlet`, JDBC tabel `produk`, CRUD pakaian, pencarian, filter, pengurutan harga, polymorphism tarif, serta integrasi katalog dengan stok dan rekomendasi ukuran. |
+| 3 Ketersediaan | Mutiara | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokServlet`, JDBC tabel `stok_produk` dan `jadwal_sewa`, pengelolaan stok per ukuran, penandaan stok rusak, pemeriksaan bentrok jadwal, reservasi, pelepasan reservasi, dan kalender penyewaan. |
+| 4 Ukuran | Naura | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | `UkuranServlet`, JDBC tabel `ukuran_pelanggan`, validasi ukuran tubuh, rekomendasi ukuran berdasarkan jenis pakaian, peringatan ketidakcocokan ukuran, serta penyediaan logika kecocokan untuk filter katalog dan pemesanan. |
+| 5 Penyewaan | Neila | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaServlet`, `AdminSewaServlet`, JDBC tabel `penyewaan`, `item_sewa`, dan `data_pengembalian`, checkout, riwayat, perubahan status, pembatalan, penyerahan pakaian, pengembalian, dan perhitungan denda. |
+| 6 Pembayaran | Tiara | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `PembayaranServlet`, `AdminTransaksiServlet`, JDBC tabel `transaksi`, simulasi pembayaran, unggah bukti transfer, verifikasi transaksi, pembuatan struk, dan integrasi status pembayaran dengan status penyewaan. |
+
+### File yang harus dikerjakan tiap anggota
+Semua berkas di bawah sudah ada (kerangka + komentar `TODO`). Cari `TODO` dan `PJ:` di berkas itu untuk tahu apa yang diisi.
+Folder: model = `src/main/java/rentwear/model/`, servlet = `src/main/java/rentwear/controller/`, JSP = `src/main/webapp/WEB-INF/views/`.
+
+| Anggota | Class di `model/` | Servlet di `controller/` | JSP yang disesuaikan (ganti `Map` jadi objek model) | Tabel |
+|---|---|---|---|---|
+| **Nur Afni** (1 Akun) | `Pengguna`, `Pelanggan`, `Admin` | `AuthServlet` | `login`, `daftar`, `profil` | `pengguna` |
+| **Milla** (2 Produk) | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` | `KatalogServlet`, `AdminProdukServlet` | `katalog`, `produk-detail`, `admin/produk` | `produk` |
+| **Mutiara** (3 Ketersediaan) | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` | `AdminStokServlet` | `admin/kalender` | `stok_produk`, `jadwal_sewa` |
+| **Naura** (4 Ukuran) | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` | `UkuranServlet` | `ukuran` (+ bagian rekomendasi di `produk-detail`) | `ukuran_pelanggan` |
+| **Neila** (5 Penyewaan) | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` | `SewaServlet`, `AdminSewaServlet` | `riwayat`, `admin/dashboard` | `penyewaan`, `item_sewa`, `data_pengembalian` |
+| **Tiara** (6 Pembayaran) | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` | `PembayaranServlet`, `AdminTransaksiServlet` | `struk`, `admin/transaksi`, form bayar di `riwayat` | `transaksi` |
+
+Catatan:
+- Berkas model memakai package `rentwear.model`; contoh koneksi database ada di `config/Koneksi.java`, dan contoh JDBC di bagian 1.
+- `riwayat.jsp` dipakai bersama: Neila (daftar pesanan) dan Tiara (form bayar). Edit bagian masing-masing saja.
+- `produk-detail.jsp` dipakai Milla (info produk), Naura (rekomendasi ukuran), dan Mutiara (stok per ukuran). Sepakati dulu sebelum mengedit.
+- Yang **tidak perlu diubah**: `BaseServlet`, `Server.java`, `Koneksi.java` (kecuali sandi MySQL lokal), `Tampilan.java`, `PenangananError`, `layout/header.jsp`, `layout/footer.jsp`, `style.css`.
+- Setelah semua paket jadi: hapus `dev/DataTiruan.java`, `DevServlet.java`, dan tautan "masuk sebagai ..." di `login.jsp`.
+
+### Titik temu antar paket (kontrak, proposal 3.4.1)
+- `Penyewaan` (5) memanggil `ManajerKetersediaan.cekKetersediaan()` dan `reservasi()` (3).
+- `ItemSewa.hitungSubtotal()` (5) memanggil `Produk.hitungHargaSewa()` (2).
+- `Katalog.filterSesuaiUkuran()` (2) memanggil `PanduanUkuran.cocok()` (4).
+- `Produk.getPanduanUkuran()` (2) mengembalikan subkelas `PanduanUkuran` (4).
+- `Transaksi.verifikasi()` (6) mengubah status `Penyewaan` lewat `StatusSewa` (5).
+- Semua halaman memakai `Pengguna.getPeran()` (1) untuk hak akses.
+
+Paket 2 dan Paket 4 paling bergantung satu sama lain (katalog memakai panduan ukuran): sepakati signature `PanduanUkuran.cocok()` dan `tentukanUkuran()` lebih dulu.
+
+Selama menunggu kelas paket lain selesai, uji kelasmu dengan data tiruan (dummy).
+**Jangan mengubah signature method milik paket lain tanpa persetujuan.**
+
+
+**Perlu keputusan kelompok:**
+- Rumus denda dan biaya kerusakan belum ada di laporan (hanya atribut `dendaPerHari` dan `biayaKerusakan`). Usulan ada di komentar `model/DataPengembalian.java`: denda = hari telat x tarif harian sewa, kerusakan = 0 / 25% / 100% total sewa. Teks di `produk-detail.jsp` sudah mengikuti usulan ini.
+- Laporan tidak menyebut database. MySQL (lewat JDBC) adalah pilihan implementasi; sebaiknya satu kalimat ditambahkan ke laporan.
+- `BayarDiTempat` hanya muncul di satu baris Tabel 2.4 halaman 14, tidak ada di class diagram maupun hitungan 26 class. Tidak diimplementasikan; hapus barisnya dari laporan.
+---------------------------------------------------------------------------
+## 3. Tools yang dibutuhkan
 
 | Kebutuhan | Wajib? | Keterangan |
 |---|---|---|
@@ -20,7 +156,7 @@ Teknologi: **Servlet + JSP + JDBC** (seperti praktikum TP13/TP15), dengan versi 
 Tambahan untuk VS Code: pasang ekstensi **Extension Pack for Java**.
 
 ---------------------------------------------------------------------------
-## 2. Cara menjalankan (step by step)
+## 4. Cara menjalankan (step by step)
 
 ### 0. Siapkan database (sekali saja)
 Skema dan data uji ada di **[database/rentwear.sql](database/rentwear.sql)** (penjelasan kolom: **[SQL-TEMPLATE.md](SQL-TEMPLATE.md)**).
@@ -141,7 +277,7 @@ Kolom kata sandi sudah punya tombol ikon mata untuk melihat/menyembunyikan sandi
 Hapus `DevServlet` dan `DataTiruan` setelah login dan data asli selesai.
 
 ---------------------------------------------------------------------------
-## 2b. Kerja bersama lewat GitHub (step by step)
+## 4b. Kerja bersama lewat GitHub (step by step)
 
 ### Satu orang saja (pembuat repo), sekali di awal
 1. Buka github.com > **New repository**, nama misalnya `rentwear`. **Jangan** centang "Add README" / ".gitignore" (sudah ada di proyek).
@@ -162,7 +298,7 @@ Hapus `DevServlet` dan `DataTiruan` setelah login dan data asli selesai.
 git clone https://github.com/USERNAME/rentwear.git
 cd rentwear
 ```
-Lalu ikuti bagian 2 (siapkan MySQL dan jalankan aplikasi).
+Lalu ikuti bagian 4 (siapkan MySQL dan jalankan aplikasi).
 
 ### Alur kerja harian (tiap orang, satu branch per paket)
 1. Ambil kode terbaru: `git checkout main` lalu `git pull origin main`.
@@ -198,133 +334,13 @@ Bila baru `git init` dan push ke repo yang sudah berisi (mis. remote sudah ada):
 Salah commit pesan atau lupa satu berkas, **belum** di-push: `git add .` lalu `git commit --amend`. Sudah di-push: buat commit baru saja, jangan `--force`.
 
 ### Aturan agar tidak bentrok
-- Edit hanya berkas paketmu (lihat bagian 4). Perlu mengubah berkas paket lain, kabari pemiliknya dulu.
-- Jangan ubah signature method milik paket lain (kontrak, bagian 4).
+- Edit hanya berkas paketmu (lihat bagian 2). Perlu mengubah berkas paket lain, kabari pemiliknya dulu.
+- Jangan ubah signature method milik paket lain (kontrak, bagian 2).
 - Jangan commit sandi MySQL pribadi di `config/Koneksi.java`.
 - Bila muncul `CONFLICT` saat `git pull`, buka berkas yang bertanda `<<<<<<<`, pilih isi yang benar, hapus tandanya, lalu `git add .` dan `git commit`. Bila ragu, tanya sebelum memilih.
 - Jangan `git push --force`.
 
----------------------------------------------------------------------------
-## 3. Struktur folder dan arsitektur (MVC: Servlet + JSP + JDBC)
-
-Seperti TP13/TP15: **Model - View (JSP) - Controller (Servlet)**, akses database lewat **JDBC**.
-
-Keterangan penanda:
-- **[ISI]** = folder/berkas yang harus diisi anggota (sekarang masih kerangka berisi komentar `TODO`).
-- **[JADI]** = sudah selesai, cukup dipakai; jangan diubah tanpa kabar ke kelompok.
-- **[HAPUS]** = scaffolding sementara, hapus setelah data asli jalan.
-
-```
-rentwear-starter
-├─ pom.xml                              [JADI]  packaging war + library (Java EE 7, MySQL 5.1, BCrypt)
-├─ README.md                            [JADI]
-├─ SQL-TEMPLATE.md                      [JADI]  penjelasan kolom tiap tabel
-├─ database/rentwear.sql                [JADI]  skema 9 tabel + data uji, dijalankan sekali di phpMyAdmin
-├─ .gitignore                           [JADI]
-└─ src/main
-   ├─ java/rentwear
-   │  ├─ Server.java                    [JADI]  titik masuk: menyalakan Tomcat tertanam, jangan diubah
-   │  ├─ config/                        [JADI]
-   │  │  ├─ Koneksi.java                koneksi JDBC ke MySQL: Koneksi.buka()
-   │  │  └─ Tampilan.java               pembantu JSP: h() aman HTML, rupiah() format Rp150.000
-   │  ├─ exception/                     [JADI]  penanganan galat -> tampil di galat.jsp
-   │  │  ├─ BisnisException.java           galat aturan bisnis (stok habis, data tidak ada, akses ditolak)
-   │  │  └─ PenangananError.java           menangkap galat dan menampilkannya di galat.jsp
-   │  ├─ dev/                           [HAPUS] DataTiruan (data tiruan sementara)
-   │  │
-   │  ├─ model/                         [ISI]   26 class (lihat bagian 4) + logika OOP; class yang butuh
-   │  │                                         database memakai JDBC langsung (Koneksi.buka(), PreparedStatement)
-   │  └─ controller/                    [ISI]   Servlet (@WebServlet): rute sudah ada, isi method masih TODO
-   │     ├─ BaseServlet.java            [JADI]  pembantu: cek peran, tampil JSP, redirect, pesan
-   │     └─ DevServlet.java             [HAPUS] login tiruan /dev/masuk?peran=...
-   │
-   ├─ webapp                            [JADI]  View + berkas statis
-   │  ├─ style.css, site.js, img/       berkas statis (alamat /style.css, /img/...). Tampilan memakai Bootstrap 5 (CDN di header.jsp); style.css hanya tambahan kecil
-   │  └─ WEB-INF/views                  JSP, tinggal disambung ke data asli
-   │     ├─ layout/                     header.jsp, footer.jsp
-   │     ├─ katalog, produk-detail, login, daftar, profil, ukuran, riwayat, struk, galat (.jsp)
-   │     └─ admin/                      dashboard, produk, kalender, transaksi (.jsp)
-
-src/test/java/rentwear                  [ISI]   opsional: uji kelasmu (JUnit)
-```
-
-Ringkas: yang kamu kerjakan hanya dua folder di `src/main/java/rentwear/` (`model` dan `controller`), ditambah sedikit penyesuaian JSP di bagian milik paketmu. Tidak ada service, repository, atau DTO: class model langsung memakai JDBC.
-
-### Contoh JDBC (standar penulisan untuk semua anggota)
-Selalu memakai `Connection`, `PreparedStatement`, dan `ResultSet` di dalam try-with-resources, dengan tanda `?` (jangan menggabungkan string SQL):
-```java
-try (Connection c = Koneksi.buka();
-     PreparedStatement ps = c.prepareStatement("SELECT * FROM produk WHERE id_produk = ?")) {
-
-    ps.setInt(1, id);
-
-    ResultSet rs = ps.executeQuery();
-    if (rs.next()) {
-        String nama = rs.getString("nama");
-        double harga = rs.getDouble("harga_dasar");
-    }
-}
-```
-Untuk INSERT / UPDATE / DELETE pakai `ps.executeUpdate()`. Proses yang mengubah beberapa tabel sekaligus memakai transaksi (contoh di komentar `Koneksi.java`).
-
-Kata sandi: `BCrypt.hashpw(sandi, BCrypt.gensalt())` saat daftar dan `BCrypt.checkpw(sandi, hash)` saat login (`org.mindrot.jbcrypt.BCrypt`).
-
-### Halaman dan route per paket
-
-| Paket | Servlet | Route | JSP |
-|---|---|---|---|
-| 1 Akun | `AuthServlet` | `/login`, `/daftar`, `/keluar`, `/profil` | login, daftar, profil |
-| 2 Produk & Katalog | `KatalogServlet`, `AdminProdukServlet` | `/`, `/produk?id=`, `/admin/produk` (+ `/admin/produk/hapus`) | katalog (cari, filter, urut), produk-detail, admin/produk |
-| 3 Ketersediaan | `AdminStokServlet` | `/admin/kalender?id=`, `/admin/kalender/stok` | admin/kalender; bagian stok per ukuran di produk-detail |
-| 4 Ukuran | `UkuranServlet` | `/ukuran` | ukuran; bagian rekomendasi ukuran di produk-detail; filter "sesuai ukuran saya" di katalog |
-| 5 Penyewaan | `SewaServlet`, `AdminSewaServlet` | `/sewa`, `/sewa/batal`, `/riwayat`, `/admin`, `/admin/sewa/serahkan`, `/admin/sewa/kembali` | riwayat, admin/dashboard |
-| 6 Pembayaran | `PembayaranServlet`, `AdminTransaksiServlet` | `/sewa/bayar`, `/transaksi/struk?id=`, `/admin/transaksi`, `/admin/transaksi/verifikasi` | struk, bagian bayar di riwayat, admin/transaksi |
-
-Catatan: route `/ukuran` (FR-08) sengaja dipisah ke `UkuranServlet` supaya Paket 1 (`AuthServlet`) dan Paket 4 tidak mengedit berkas yang sama.
-Id dikirim sebagai parameter (`?id=5`); di servlet dibaca dengan `id(req)`.
-
-Tiap servlet berisi komentar `PJ:` dan `TODO:`. Satu JSP boleh disentuh beberapa orang (mis. `riwayat.jsp`
-dipegang Paket 5, tetapi bagian bayarnya milik Paket 6; `produk-detail.jsp` dipegang Paket 2, tetapi bagian stok milik Paket 3 dan rekomendasi ukuran milik Paket 4); sepakati sebelum mengubah bagian orang lain.
-
----------------------------------------------------------------------------
-## 4. Pembagian 26 class untuk 6 paket
-
-Mengikuti Tabel 3.9 proposal (urutan paket = urutan anggota di laporan).
-
-| Paket | PJ | Modul / FR | Class | Pekerjaan tambahan |
-|---|---|---|---|---|
-| 1 Akun | Nur Afni | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthServlet`, JDBC tabel `pengguna`, hash BCrypt, session (`HttpSession`), method penghubung Pelanggan/Admin |
-| 2 Produk & Katalog | Milla | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | JDBC tabel `produk`, `KatalogServlet`, `AdminProdukServlet`, cari/filter/urut, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
-| 3 Ketersediaan | Mutiara | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokServlet`, JDBC `stok_produk` + `jadwal_sewa`, kalender (tabel biasa), logika tumpang tindih tanggal (fitur unggulan #1) |
-| 4 Ukuran | Naura | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | `UkuranServlet` (`/ukuran`), JDBC `ukuran_pelanggan`, rekomendasi ukuran (tabel konversi + if-else), dasar filter "sesuai ukuran saya" (fitur unggulan #2) |
-| 5 Penyewaan | Neila | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaServlet`, `AdminSewaServlet`, JDBC `penyewaan` + `item_sewa` + `data_pengembalian`, urutan status (if-else/switch), denda |
-| 6 Pembayaran | Tiara | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `PembayaranServlet`, `AdminTransaksiServlet`, JDBC `transaksi`, struk, verifikasi mengubah status sewa |
-
-### Titik temu antar paket (kontrak, proposal 3.4.1)
-- `Penyewaan` (5) memanggil `ManajerKetersediaan.cekKetersediaan()` dan `reservasi()` (3).
-- `ItemSewa.hitungSubtotal()` (5) memanggil `Produk.hitungHargaSewa()` (2).
-- `Katalog.filterSesuaiUkuran()` (2) memanggil `PanduanUkuran.cocok()` (4).
-- `Produk.getPanduanUkuran()` (2) mengembalikan subkelas `PanduanUkuran` (4).
-- `Transaksi.verifikasi()` (6) mengubah status `Penyewaan` lewat `StatusSewa` (5).
-- Semua halaman memakai `Pengguna.getPeran()` (1) untuk hak akses.
-
-Paket 2 dan Paket 4 paling bergantung satu sama lain (katalog memakai panduan ukuran): sepakati signature `PanduanUkuran.cocok()` dan `tentukanUkuran()` lebih dulu.
-
-Selama menunggu kelas paket lain selesai, uji kelasmu dengan data tiruan (dummy).
-**Jangan mengubah signature method milik paket lain tanpa persetujuan.**
-
-
----------------------------------------------------------------------------
-## 5. Cek silang dengan laporan
-
-**Beda signature dari diagram** (sengaja, karena butuh parameter tambahan):
-- `Pelanggan.registrasi()` bersifat static dan mengembalikan `Pelanggan` (diagram: boolean).
-- `lihatKatalog(Katalog)`, `pesanSewa(ManajerKetersediaan, ...)`, `batalkanSewa(Penyewaan)` menerima parameter tambahan.
-- `Admin.tambahProduk/ubahProduk/hapusProduk` menerima `Katalog`; `catatPengembalian(d, tglKembali, kondisi)`.
-- `Penyewaan.tambahItem(manajer, ...)`, `ManajerKetersediaan.reservasi/lepaskanJadwal` menerima `idSewa`, `Transaksi.verifikasi(setuju, admin)`.
-- `Katalog` boleh membaca langsung dari tabel `produk` lewat JDBC (bukan menyimpan atribut `daftarProduk`).
-
-**Perlu keputusan kelompok:**
-- Rumus denda dan biaya kerusakan belum ada di laporan (hanya atribut `dendaPerHari` dan `biayaKerusakan`). Usulan ada di komentar `model/DataPengembalian.java`: denda = hari telat x tarif harian sewa, kerusakan = 0 / 25% / 100% total sewa. Teks di `produk-detail.jsp` sudah mengikuti usulan ini.
-- Laporan tidak menyebut database. MySQL (lewat JDBC) adalah pilihan implementasi; sebaiknya satu kalimat ditambahkan ke laporan.
-- `BayarDiTempat` hanya muncul di satu baris Tabel 2.4 halaman 14, tidak ada di class diagram maupun hitungan 26 class. Tidak diimplementasikan; hapus barisnya dari laporan.
+### Membagikan kode sebagai ZIP (bukan lewat GitHub)
+- Hapus folder **`target`** dulu (hasil kompilasi, dibuat ulang otomatis saat `mvn` atau Build). Sudah masuk `.gitignore`, jadi tidak ikut ke GitHub.
+- Folder **`.git`** berisi riwayat commit. Sertakan hanya bila penerima memang perlu riwayatnya; bila tidak, hapus dari salinan ZIP (jangan hapus dari folder kerjamu sendiri).
+- Jangan ikutkan sandi MySQL pribadi di `Koneksi.java`.
