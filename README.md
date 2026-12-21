@@ -9,8 +9,8 @@ backend baru berupa kerangka kosong yang tiap berkasnya berisi komentar tentang 
 | Kebutuhan | Wajib? | Keterangan |
 |---|---|---|
 | **JDK 17** | Wajib | Cek: `java -version` harus 17.x. Unduh Microsoft OpenJDK 17 atau Temurin 17. |
-| **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans / IntelliJ.) |
-| **Editor** | Pilih salah satu | **VS Code** (disarankan), **NetBeans 17+**, atau IntelliJ IDEA. |
+| **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans.) |
+| **Editor** | Pilih salah satu | **VS Code** (disarankan), atau **NetBeans 17+**. |
 | Browser (Chrome / Edge) | Wajib | Untuk membuka tampilan. Butuh internet karena font & ikon dari Google Fonts. |
 | **XAMPP (MySQL)** | **Wajib** | Database memakai MySQL lokal. Buka XAMPP Control Panel, klik **Start** pada MySQL (port 3306) sebelum menjalankan aplikasi. |
 | Git | Disarankan | Untuk berbagi kode antar anggota. |
@@ -62,16 +62,38 @@ Catatan:
    Atau buka `RentwearApplication.java`, klik kanan > **Run File**.
 3. Buka http://localhost:8080.
 
-### D. Lewat IntelliJ IDEA
-`File > Open` pilih `pom.xml` > *Open as Project*, lalu jalankan `RentwearApplication`.
-
-### Yang akan terlihat sekarang
+### Melihat halaman yang sudah jadi
 Halaman tampil memakai **data tiruan** (`dev/DataTiruan.java`) supaya tampilan bisa dilihat sebelum backend jadi.
-Untuk melihat halaman yang butuh login, buka:
-- http://localhost:8080/dev/masuk/Pelanggan  (halaman pelanggan)
-- http://localhost:8080/dev/masuk/Admin  (halaman admin)
+Jalankan aplikasi dulu (cara A/B/C), lalu buka alamat berikut di browser.
 
-Tombol simpan/kirim di form belum bekerja dan menampilkan pesan "Belum diimplementasikan".
+**Tanpa login**
+
+| Alamat | Halaman |
+|---|---|
+| http://localhost:8080/ | Katalog (cari, filter, urut) |
+| http://localhost:8080/produk/1 | Detail produk (id 1-4) |
+| http://localhost:8080/login | Masuk |
+| http://localhost:8080/daftar | Daftar akun |
+
+**Sebagai pelanggan** - buka dulu http://localhost:8080/dev/masuk/Pelanggan
+
+| Alamat | Halaman |
+|---|---|
+| http://localhost:8080/riwayat | Riwayat penyewaan |
+| http://localhost:8080/ukuran | Ukuran badan saya |
+| http://localhost:8080/profil | Profil |
+| http://localhost:8080/transaksi/11/struk | Struk pembayaran |
+
+**Sebagai admin** - buka dulu http://localhost:8080/dev/masuk/Admin
+
+| Alamat | Halaman |
+|---|---|
+| http://localhost:8080/admin | Dashboard penyewaan |
+| http://localhost:8080/admin/produk | Kelola produk |
+| http://localhost:8080/admin/kalender/1 | Kalender ketersediaan produk id 1 |
+| http://localhost:8080/admin/transaksi | Verifikasi transaksi |
+
+Tombol simpan/kirim di form belum semuanya bekerja dan akan menampilkan pesan "Belum diimplementasikan".
 Kolom kata sandi sudah punya tombol ikon mata untuk melihat/menyembunyikan sandi.
 Hapus `DevController` dan `DataTiruan` setelah login dan data asli selesai.
 
