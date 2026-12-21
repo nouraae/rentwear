@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img">
+<rect width="300" height="400" fill="#e3e8dc"/>
+<ellipse cx="150" cy="372" rx="90" ry="8" fill="#000" opacity=".07"/>
+<path d="M150 52 a8 8 0 1 1 8 8 v8" fill="none" stroke="#4a443c" stroke-width="3" stroke-linecap="round"/><path d="M150 68 L84 108 M150 68 L216 108" stroke="#4a443c" stroke-width="3" stroke-linecap="round"/>
+<path d="M112 108 L150 122 L188 108 L216 130 L238 240 L212 246 L196 176 L192 250 L108 250 L104 176 L88 246 L62 240 L84 130 Z" fill="#3f6b4f"/>
+<path d="M150 122 L150 250" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+<g fill="#fff" fill-opacity=".28"><circle cx="124" cy="150" r="4"/><circle cx="176" cy="150" r="4"/><circle cx="124" cy="180" r="4"/><circle cx="176" cy="180" r="4"/><circle cx="124" cy="210" r="4"/><circle cx="176" cy="210" r="4"/></g>
+<path d="M108 250 L192 250 L206 358 L94 358 Z" fill="#6b4a2e"/>
+<path d="M108 250 L192 250" stroke="#000" stroke-opacity=".2" stroke-width="2"/>
+<g stroke="#e8d3a8" stroke-width="2" fill="none" opacity=".75"><path d="M118 280 L182 280 M114 310 L186 310 M110 340 L190 340"/><path d="M132 258 L124 350 M150 258 L150 350 M168 258 L176 350"/></g>
+</svg>

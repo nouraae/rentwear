@@ -1,0 +1,43 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="katalog"/></jsp:include>
+<div class="row">
+  <div class="col"><div class="card"><div class="thumb"><img src="<c:url value='/${p.gambar}'/>" alt="<c:out value='${p.nama}'/>"></div></div></div>
+  <div class="col">
+    <div class="card">
+      <h1 style="margin-top:0"><c:out value="${p.nama}"/></h1>
+      <div class="mut"><c:out value="${p.kategori}"/> &middot; <c:out value="${p.warna}"/></div>
+      <div class="price" style="font-size:1.3rem">Rp<fmt:formatNumber value="${p.hargaDasar}" pattern="#,##0"/> <span class="mut">/ hari</span></div>
+      <dl class="spek"><c:forEach var="e" items="${p.spesifikasi}"><dt><c:out value="${e.key}"/></dt><dd><c:out value="${e.value}"/></dd></c:forEach></dl>
+
+      <form method="post" action="<c:url value='/sewa'/>">
+        <input type="hidden" name="produkId" value="${p.id}">
+        <b>Ukuran</b> <span class="mut">(rekomendasi ukuran Anda akan muncul di sini)</span>
+        <div class="sizes">
+          <c:forEach var="s" items="${p.stok}" varStatus="v">
+            <label class="sz ${s.tersedia > 0 ? '' : 'off'}" style="flex-direction:column">
+              <input type="radio" name="ukuran" value="<c:out value='${s.ukuran}'/>" ${s.tersedia > 0 ? '' : 'disabled'} required style="display:none">
+              <c:out value="${s.ukuran}"/><br><small>sisa ${s.tersedia}</small>
+            </label>
+          </c:forEach>
+        </div>
+        <div class="bar">
+          <label>Mulai<input type="date" name="mulai" required></label>
+          <label>Selesai<input type="date" name="selesai" required></label>
+          <label>Jumlah<input type="number" name="jumlah" min="1" value="1" style="width:90px"></label>
+        </div>
+        <c:choose>
+          <c:when test="${sessionScope.peran == 'Pelanggan'}"><button class="btn" type="submit">Pesan sekarang</button></c:when>
+          <c:otherwise><a class="btn" href="<c:url value='/login'/>">Masuk untuk memesan</a></c:otherwise>
+        </c:choose>
+      </form>
+    </div>
+    <div class="card ketentuan"><h3 style="margin-top:0">Ketentuan sewa</h3><ul>
+      <li>Total dihitung otomatis sesuai jenis pakaian saat pesanan dibuat.</li>
+      <li>Pesanan dapat dibatalkan sebelum status "Sedang disewa".</li>
+      <li>Keterlambatan dikenai denda sebesar tarif harian &times; jumlah hari telat.</li></ul></div>
+  </div>
+</div>
+<jsp:include page="/WEB-INF/views/layout/footer.jsp"/>
