@@ -19,6 +19,16 @@ package rentwear.model;
  *   + hitungBiayaKerusakan(): double
  *   + hitungTotalBiaya(): double   -> denda + kerusakan
  *
+ * SARAN PERHITUNGAN DENDA & KERUSAKAN (laporan hanya menyebut atribut dendaPerHari dan biayaKerusakan, rumus belum ditetapkan; sepakati dulu):
+ *   - hariTelat      = max(0, tglKembali - batasKembali) dalam hari kalender; kembali tepat di batasKembali = tidak telat.
+ *   - dendaPerHari   = SALINAN tarif harian sewa saat pesanan dibuat (jumlah hargaSewaHarian x jumlah semua ItemSewa),
+ *                      disimpan di kolom ini agar tidak berubah bila harga produk diubah kemudian.
+ *   - hitungDendaTelat() = hariTelat x dendaPerHari   (cocok dengan teks "Ketentuan sewa" di produk-detail.jsp).
+ *   - biayaKerusakan = BAIK: 0 | RUSAK_RINGAN: 25% x total sewa | RUSAK_BERAT: 100% x total sewa (persentase usulan, boleh diganti).
+ *   - hitungTotalBiaya() = hitungDendaTelat() + hitungBiayaKerusakan()   (ditagih terpisah dari total sewa awal).
+ *   - Jas: biayaPembersihan sudah termasuk di total sewa, jangan dihitung lagi di sini.
+ *   - Bila rumus berbeda dari usulan ini, ubah juga teks "Keterlambatan dikenai denda..." di produk-detail.jsp (baris ~40).
+ *
  * CATATAN:
  *   - FR-14. Relasi: Penyewaan 1--0..1; Admin 1--0..* (association).
  *   - Saat dicatat: lepaskan jadwal (ManajerKetersediaan) dan ubah status sewa ke DIKEMBALIKAN.

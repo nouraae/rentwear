@@ -9,8 +9,8 @@ backend baru berupa kerangka kosong yang tiap berkasnya berisi komentar tentang 
 | Kebutuhan | Wajib? | Keterangan |
 |---|---|---|
 | **JDK 17** | Wajib | Cek: `java -version` harus 17.x. Unduh Microsoft OpenJDK 17 atau Temurin 17. |
-| **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans / IntelliJ.) |
-| **Editor** | Pilih salah satu | **VS Code** (disarankan), **NetBeans 17+**, atau IntelliJ IDEA. |
+| **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans.) |
+| **Editor** | Pilih salah satu | **VS Code** (disarankan) atau **NetBeans 17+**. |
 | Browser (Chrome / Edge) | Wajib | Untuk membuka tampilan. Butuh internet karena font & ikon dari Google Fonts. |
 | **XAMPP (MySQL)** | **Wajib** | Database memakai MySQL lokal. Buka XAMPP Control Panel, klik **Start** pada MySQL (port 3306) sebelum menjalankan aplikasi. |
 | Git | Disarankan | Untuk berbagi kode antar anggota. |
@@ -21,6 +21,7 @@ Tambahan untuk VS Code: pasang ekstensi **Extension Pack for Java** dan **Spring
 ## 2. Cara menjalankan (step by step)
 
 ### 0. Siapkan database (sekali saja)
+Template skema dan data uji (SQL) ada di **[SQL-TEMPLATE.md](SQL-TEMPLATE.md)**.
 1. Jalankan **MySQL** di XAMPP Control Panel (Start).
 2. Tidak perlu membuat database: `rentwear` dibuat otomatis saat aplikasi pertama dijalankan.
 3. Bawaan XAMPP: user `root`, sandi kosong. Bila berbeda, ubah `spring.datasource.username/password` di `application.properties` (jangan commit sandi pribadi).
@@ -61,17 +62,41 @@ Catatan:
    Atau buka `RentwearApplication.java`, klik kanan > **Run File**.
 3. Buka http://localhost:8080.
 
-### D. Lewat IntelliJ IDEA
-`File > Open` pilih `pom.xml` > *Open as Project*, lalu jalankan `RentwearApplication`.
-
-### Yang akan terlihat sekarang
+### Melihat halaman yang sudah jadi
 Halaman tampil memakai **data tiruan** (`dev/DataTiruan.java`) supaya tampilan bisa dilihat sebelum backend jadi.
-Untuk melihat halaman yang butuh login, buka:
-- http://localhost:8080/dev/masuk/Pelanggan  (halaman pelanggan)
-- http://localhost:8080/dev/masuk/Admin  (halaman admin)
+Setelah aplikasi jalan, buka alamat di bawah (port 8080).
 
-Tombol simpan/kirim di form belum bekerja dan menampilkan pesan "Belum diimplementasikan".
-Kolom kata sandi sudah punya tombol ikon mata untuk melihat/menyembunyikan sandi.
+**Tanpa login**
+
+| Halaman | Alamat |
+|---|---|
+| Katalog (cari, filter, urut) | http://localhost:8080/ |
+| Detail pakaian (pesan, stok, rekomendasi ukuran) | http://localhost:8080/produk/1 (id 1 sampai 4) |
+| Masuk | http://localhost:8080/login |
+| Daftar | http://localhost:8080/daftar |
+
+**Halaman pelanggan**: buka dulu http://localhost:8080/dev/masuk/Pelanggan, lalu:
+
+| Halaman | Alamat |
+|---|---|
+| Riwayat sewa (status, bayar) | http://localhost:8080/riwayat |
+| Ukuran saya | http://localhost:8080/ukuran |
+| Profil | http://localhost:8080/profil |
+| Struk | http://localhost:8080/transaksi/11/struk |
+
+**Halaman admin**: buka dulu http://localhost:8080/dev/masuk/Admin, lalu:
+
+| Halaman | Alamat |
+|---|---|
+| Pesanan (serahkan, kembali) | http://localhost:8080/admin |
+| Kelola pakaian (tambah, ubah, hapus) | http://localhost:8080/admin/produk |
+| Stok & kalender | http://localhost:8080/admin/kalender/1 |
+| Transaksi (verifikasi) | http://localhost:8080/admin/transaksi |
+
+Bila halaman pelanggan/admin mengarah ke login, berarti belum membuka `/dev/masuk/...` (atau sesi habis setelah aplikasi dijalankan ulang).
+Keluar: http://localhost:8080/keluar
+
+Tombol simpan/kirim di form belum bekerja dan menampilkan pesan "Belum diimplementasikan". Kolom kata sandi sudah punya tombol ikon mata.
 Hapus `DevController` dan `DataTiruan` setelah login dan data asli selesai.
 
 ---------------------------------------------------------------------------
@@ -143,29 +168,45 @@ Salah commit pesan atau lupa satu berkas, **belum** di-push: `git add .` lalu `g
 
 Seperti TP13/TP15: **Model - View (JSP) - Controller**. Controller memakai Spring MVC (`@Controller`), view memakai JSP + JSTL.
 
+Keterangan penanda:
+- **[ISI]** = folder/berkas yang harus diisi anggota (sekarang masih kerangka berisi komentar `TODO`).
+- **[JADI]** = sudah selesai, cukup dipakai; jangan diubah tanpa kabar ke kelompok.
+- **[HAPUS]** = scaffolding sementara, hapus setelah data asli jalan.
+
 ```
 rentwear-starter
-├─ pom.xml                          (packaging war: wajib agar JSP jalan)
-├─ README.md
+├─ pom.xml                              [JADI]  packaging war, wajib agar JSP jalan
+├─ README.md                            [JADI]
+├─ SQL-TEMPLATE.md                      [JADI]  acuan skema + seed MySQL (tabel dibuat otomatis oleh Hibernate)
+├─ .gitignore                           [JADI]
 └─ src/main
    ├─ java/rentwear
-   │  ├─ RentwearApplication.java   (titik masuk, jangan diubah)
-   │  ├─ config/LocaleIndonesia.java (format Rp150.000)
-   │  ├─ dev/DataTiruan.java        (data tiruan sementara, HAPUS nanti)
-   │  ├─ exception/                 (BisnisException dkk + PenangananError -> galat.jsp)
-   │  ├─ model/                     (entity & logika OOP   -> DIISI TIAP ANGGOTA)
-   │  ├─ repository/                (akses database       -> DIISI)
-   │  ├─ service/                   (logika layanan       -> DIISI)
-   │  └─ controller/                (routing sudah ada, isinya TODO -> DIISI)
-   ├─ webapp/WEB-INF/views          (JSP = View, SUDAH JADI)
-   │  ├─ layout/header.jsp, footer.jsp
-   │  ├─ katalog.jsp, produk-detail.jsp, login.jsp, daftar.jsp, profil.jsp, ukuran.jsp
-   │  ├─ riwayat.jsp, struk.jsp, galat.jsp
-   │  └─ admin/dashboard.jsp, produk.jsp, kalender.jsp, transaksi.jsp
+   │  ├─ RentwearApplication.java       [JADI]  titik masuk, jangan diubah
+   │  ├─ config/                        [JADI]  LocaleIndonesia (format Rp150.000)
+   │  ├─ exception/                     [JADI]  BisnisException dkk + PenangananError -> galat.jsp
+   │  ├─ dev/                           [HAPUS] DataTiruan (data tiruan sementara)
+   │  │
+   │  ├─ model/                         [ISI]   entity + logika OOP (26 class, lihat bagian 4)
+   │  ├─ repository/                    [ISI]   PenggunaRepository, ProdukRepository,
+   │  │                                         PenyewaanRepository, TransaksiRepository
+   │  ├─ service/                       [ISI]   AuthService, Katalog, ManajerKetersediaan, SewaService
+   │  └─ controller/                    [ISI]   routing sudah ada, isi method masih TODO
+   │     ├─ Akses.java                  [JADI]  pengecekan hak akses
+   │     └─ DevController.java          [HAPUS] login tiruan /dev/masuk/{peran}
+   │
+   ├─ webapp/WEB-INF/views              [JADI]  JSP = View, tinggal disambung ke data asli
+   │  ├─ layout/                        header.jsp, footer.jsp
+   │  ├─ katalog, produk-detail, login, daftar, profil, ukuran, riwayat, struk, galat (.jsp)
+   │  └─ admin/                         dashboard, produk, kalender, transaksi (.jsp)
    └─ resources
-      ├─ application.properties
-      └─ static/                    (style.css, site.js, img/)
+      ├─ application.properties         [JADI]  koneksi MySQL (jangan commit sandi pribadi)
+      └─ static/                        [JADI]  style.css, site.js, img/
+
+src/test/java/rentwear                  [ISI]   opsional: uji kelasmu (JUnit)
 ```
+
+Ringkas: yang kamu kerjakan hanya empat folder di `src/main/java/rentwear/`
+(`model`, `repository`, `service`, `controller`), ditambah sedikit penyesuaian JSP di bagian milik paketmu.
 
 Alur: browser -> `Controller` (@GetMapping/@PostMapping) -> panggil `service/model` -> `model.addAttribute("x", data)` -> return nama JSP -> JSP menampilkan dengan EL `${x}` dan JSTL.
 JSP memakai EL, jadi data tiruan (Map) bisa diganti objek model tanpa mengubah JSP (`${p.nama}` jalan untuk Map maupun getter `getNama()`).
@@ -186,19 +227,16 @@ Tiap controller berisi komentar `PJ:` dan `TODO:`. Satu JSP boleh disentuh beber
 dipegang Paket 5, tetapi bagian bayarnya milik Paket 6); sepakati sebelum mengubah bagian orang lain.
 
 ---------------------------------------------------------------------------
-## 4. Pembagian 26 class untuk 6 paket (beban diseimbangkan)
+## 4. Pembagian 26 class untuk 6 paket
 
-Beban dihitung dari class **dan** logika/halaman yang menyertainya, bukan sekadar jumlah class.
-Skor beban: 1 = ringan, 3 = berat (perkiraan kasar).
-
-| Paket | Modul / FR | Class | Pekerjaan tambahan | Beban |
-|---|---|---|---|---|
-| 1 Akun | FR-01, 02, 08 | `Pengguna`, `Pelanggan`, `Admin`, `UkuranPelanggan` (4) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, 4 halaman, method penghubung Pelanggan/Admin | 2.5 |
-| 2 Produk | FR-03, 04 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris` (5) | `ProdukRepository`, CRUD admin (pilih subkelas per jenis), polymorphism tarif | 2 |
-| 3 Ukuran & Katalog | FR-05, 09 | `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat`, `Katalog` (5) | `KatalogController` (route `/`), cari/filter/urut, filter "sesuai ukuran saya" | 2.5 |
-| 4 Ketersediaan | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, route `/produk/{id}`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) | 2.5 |
-| 5 Penyewaan | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda | 3 |
-| 6 Pembayaran | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa | 2.5 |
+| Paket | Modul / FR | Class | Pekerjaan tambahan |
+|---|---|---|---|
+| 1 Akun | FR-01, 02, 08 | `Pengguna`, `Pelanggan`, `Admin`, `UkuranPelanggan` (4) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, 4 halaman, method penghubung Pelanggan/Admin |
+| 2 Produk | FR-03, 04 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris` (5) | `ProdukRepository`, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
+| 3 Ukuran & Katalog | FR-05, 09 | `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat`, `Katalog` (5) | `KatalogController` (route `/`), cari/filter/urut, filter "sesuai ukuran saya" |
+| 4 Ketersediaan | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, route `/produk/{id}`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) |
+| 5 Penyewaan | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda |
+| 6 Pembayaran | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa |
 
 
 Perubahan dari pembagian di proposal (Tabel 3.9: 3-6-3-5-4-5):
@@ -226,7 +264,7 @@ Fitur yang ada di starter tetapi **tidak ada di laporan** sudah dihapus:
 - Aksi "Pulihkan" stok (laporan hanya punya `tambahStok()`, `kurangiStok()`, `tandaiRusak()`).
 
 Fitur laporan yang sudah punya halaman: FR-01 s.d. FR-14.
-Catatan: `admin/produk.jsp` belum punya tombol **Ubah** (FR-03 menyebut tambah, ubah, hapus); tambahkan saat mengerjakan Paket 2.
+`admin/produk.jsp` sekarang punya tombol **Ubah** (mengisi form di atas; kolom `id` terisi berarti controller memperbarui, kosong berarti menambah). Controller Paket 2 perlu mengirim atribut `jenis`, `warna`, dan `atribut` (model / jenis jas / asal daerah / jenis aksesoris) pada tiap produk agar form terisi benar.
 
 **Beda signature dari diagram** (sengaja, karena butuh dependensi saat memakai Spring):
 - `Pelanggan.registrasi()` bersifat static dan mengembalikan `Pelanggan` (diagram: boolean).
@@ -236,4 +274,6 @@ Catatan: `admin/produk.jsp` belum punya tombol **Ubah** (FR-03 menyebut tambah, 
 - `Katalog` memakai `ProdukRepository` (bukan atribut `daftarProduk`) dan method filter menerima daftar `sumber`.
 
 **Perlu keputusan kelompok:**
+- Rumus denda dan biaya kerusakan belum ada di laporan (hanya atribut `dendaPerHari` dan `biayaKerusakan`). Usulan ada di komentar `model/DataPengembalian.java`: denda = hari telat x tarif harian sewa, kerusakan = 0 / 25% / 100% total sewa. Teks di `produk-detail.jsp` sudah mengikuti usulan ini.
+- Laporan tidak menyebut database. MySQL (via Spring Data JPA) adalah pilihan implementasi; sebaiknya satu kalimat ditambahkan ke laporan.
 - `BayarDiTempat` hanya muncul di satu baris Tabel 2.4 halaman 14, tidak ada di class diagram maupun hitungan 26 class. Tidak diimplementasikan; hapus barisnya dari laporan.
