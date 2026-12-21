@@ -75,6 +75,70 @@ Kolom kata sandi sudah punya tombol ikon mata untuk melihat/menyembunyikan sandi
 Hapus `DevController` dan `DataTiruan` setelah login dan data asli selesai.
 
 ---------------------------------------------------------------------------
+## 2b. Kerja bersama lewat GitHub (step by step)
+
+### Satu orang saja (pembuat repo), sekali di awal
+1. Buka github.com > **New repository**, nama misalnya `rentwear`. **Jangan** centang "Add README" / ".gitignore" (sudah ada di proyek).
+2. Settings > Collaborators > tambahkan lima anggota lain.
+3. Di terminal, di folder `rentwear-starter`:
+   ```
+   git init
+   git add .
+   git commit -m "Starter RentWear"
+   git branch -M main
+   git remote add origin https://github.com/USERNAME/rentwear.git
+   git push -u origin main
+   ```
+   Ganti `USERNAME/rentwear` dengan alamat repo. Bila diminta login, pakai akun GitHub atau personal access token.
+
+### Semua anggota lain, sekali di awal
+```
+git clone https://github.com/USERNAME/rentwear.git
+cd rentwear
+```
+Lalu ikuti bagian 2 (siapkan MySQL dan jalankan aplikasi).
+
+### Alur kerja harian (tiap orang, satu branch per paket)
+1. Ambil kode terbaru: `git checkout main` lalu `git pull origin main`.
+2. Buat branch paketmu (sekali): `git checkout -b paket-1-akun`
+   (contoh nama lain: `paket-2-produk`, `paket-3-ukuran-katalog`, `paket-4-ketersediaan`, `paket-5-penyewaan`, `paket-6-pembayaran`).
+3. Kerjakan, lalu simpan:
+   ```
+   git add .
+   git commit -m "Implementasi registrasi pelanggan"
+   git push -u origin paket-1-akun
+   ```
+   Push berikutnya cukup `git push`.
+4. Bila satu bagian sudah jalan, buka GitHub > **Compare & pull request** > minta satu anggota lain memeriksa, lalu **Merge** ke `main`.
+5. Sebelum lanjut bekerja, bawa perubahan teman ke branchmu: `git pull origin main`.
+
+### Push kodingan baru (setelah push pertama)
+Cukup tiga perintah, di branch paketmu:
+```
+git status                      (lihat berkas apa yang berubah)
+git add .
+git commit -m "Pesan singkat: apa yang dikerjakan"
+git push
+```
+Cek dulu dengan `git branch` bahwa kamu tidak sedang di `main`. Setelah `git push`, perubahan otomatis ikut masuk ke Pull Request yang sudah terbuka (bila ada).
+
+Bila `git push` ditolak (`rejected` / `fetch first`), berarti ada perubahan baru di GitHub. Ambil dulu, lalu push ulang:
+```
+git pull origin main
+git push
+```
+Bila baru `git init` dan push ke repo yang sudah berisi (mis. remote sudah ada): `git remote -v` untuk melihat alamat remote; salah alamat diperbaiki dengan `git remote set-url origin https://github.com/USERNAME/rentwear.git`.
+
+Salah commit pesan atau lupa satu berkas, **belum** di-push: `git add .` lalu `git commit --amend`. Sudah di-push: buat commit baru saja, jangan `--force`.
+
+### Aturan agar tidak bentrok
+- Edit hanya berkas paketmu (lihat bagian 4). Perlu mengubah berkas paket lain, kabari pemiliknya dulu.
+- Jangan ubah signature method milik paket lain (kontrak, bagian 4).
+- Jangan commit sandi MySQL pribadi di `application.properties`.
+- Bila muncul `CONFLICT` saat `git pull`, buka berkas yang bertanda `<<<<<<<`, pilih isi yang benar, hapus tandanya, lalu `git add .` dan `git commit`. Bila ragu, tanya sebelum memilih.
+- Jangan `git push --force`.
+
+---------------------------------------------------------------------------
 ## 3. Struktur folder dan arsitektur (MVC dengan JSP)
 
 Seperti TP13/TP15: **Model - View (JSP) - Controller**. Controller memakai Spring MVC (`@Controller`), view memakai JSP + JSTL.
@@ -136,8 +200,6 @@ Skor beban: 1 = ringan, 3 = berat (perkiraan kasar).
 | 5 Penyewaan | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda | 3 |
 | 6 Pembayaran | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa | 2.5 |
 
-Paket 5 paling berat dan paling banyak bergantung ke paket lain. Bila terasa penuh, pindahkan
-`DataPengembalian` + `AdminSewaController` (FR-14) ke Paket 2 (paling ringan).
 
 Perubahan dari pembagian di proposal (Tabel 3.9: 3-6-3-5-4-5):
 - `UkuranPelanggan` pindah ke Paket 1 (composition milik `Pelanggan`, satu halaman dengan profil).
