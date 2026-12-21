@@ -4,92 +4,118 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
-<%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
-<%@taglib prefix="fn" uri="jakarta.tags.functions"%>
+<%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN RIWAYAT SEWA (FR-11) di alamat "/riwayat".
-    Data dari SewaController: "daftar" = pesanan milik pelanggan yang login.
+    Data dari SewaServlet: "daftar" = pesanan milik pelanggan yang login.
     Tiap pesanan menampilkan: status (garis langkah), isi, total, pembayaran, form bayar, tombol batal.
-    Form bayar dikirim ke POST /sewa/{id}/bayar (PembayaranController), batal ke POST /sewa/{id}/batal.
+    Form bayar (multipart, ada unggah bukti transfer) dikirim ke POST /sewa/bayar?id=.. (PembayaranServlet), batal ke POST /sewa/batal?id=..
 --%>
+<%
+    String base = request.getContextPath();
+    List<Map<String, Object>> daftar = Tampilan.daftar(request.getAttribute("daftar"));
+
+    // Urutan status untuk garis langkah (status DIBATALKAN tidak punya garis langkah)
+    List<String> langkah = Arrays.asList("MENUNGGU_PEMBAYARAN", "DIPESAN", "SEDANG_DISEWA", "DIKEMBALIKAN");
+    String[] label = {"Bayar", "Dipesan", "Disewa", "Selesai"};
+%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="riwayat"/></jsp:include>
 
-<h1>Riwayat Sewa</h1>
+<h1 class="h3 mb-3">Riwayat Sewa</h1>
 
-<%-- Urutan status untuk garis langkah (status DIBATALKAN tidak punya garis langkah) --%>
-<c:set var="langkah" value="${fn:split('MENUNGGU_PEMBAYARAN,DIPESAN,SEDANG_DISEWA,DIKEMBALIKAN', ',')}"/>
-<c:set var="label"   value="${fn:split('Bayar,Dipesan,Disewa,Selesai', ',')}"/>
-
-<c:forEach var="s" items="${daftar}">
-
-    <%-- idx = posisi status pesanan ini di urutan langkah (-1 bila tidak ada) --%>
-    <c:set var="idx" value="-1"/>
-    <c:forEach var="l" items="${langkah}" varStatus="v">
-        <c:if test="${l == s.status}"><c:set var="idx" value="${v.index}"/></c:if>
-    </c:forEach>
-
-    <div class="card">
+<% for (Map<String, Object> s : daftar) {
+       String status = (String) s.get("status");
+       int idx = langkah.indexOf(status);   // posisi status di urutan langkah (-1 bila tidak ada)
+       Map<String, Object> transaksi = Tampilan.peta(s.get("transaksi"));
+       String warna = "DIKEMBALIKAN".equals(status) ? "success" : "DIBATALKAN".equals(status) ? "danger" : "warning"; %>
+    <div class="card card-body mb-3">
         <%-- Judul + label status --%>
-        <div class="row" style="justify-content:space-between">
-            <b>Pesanan #${s.id}</b>
-            <span class="tag ${s.status == 'DIKEMBALIKAN' ? 'ok' : s.status == 'DIBATALKAN' ? 'err' : 'warn'}">
-                <c:out value="${s.statusLabel}"/>
-            </span>
+        <div class="d-flex justify-content-between">
+            <b>Pesanan #<%= s.get("id") %></b>
+            <span class="badge rounded-pill text-bg-<%= warna %>"><%= Tampilan.h(s.get("statusLabel")) %></span>
         </div>
 
         <%-- Garis langkah: langkah sebelum posisi sekarang = "done", langkah sekarang = "now" --%>
-        <c:if test="${idx >= 0}">
+        <% if (idx >= 0) { %>
             <ol class="steps">
-                <c:forEach var="l" items="${label}" varStatus="v">
-                    <li class="${v.index < idx ? 'done' : v.index == idx ? 'now' : ''}">${l}</li>
-                </c:forEach>
+                <% for (int i = 0; i < label.length; i++) { %>
+                    <li class="<%= i < idx ? "done" : i == idx ? "now" : "" %>"><%= label[i] %></li>
+                <% } %>
             </ol>
-        </c:if>
+        <% } %>
 
         <%-- Periode dan isi pesanan --%>
-        <div class="mut">${s.mulai} s.d. ${s.selesai} (${s.durasi} hari)</div>
+        <div class="text-muted small"><%= s.get("mulai") %> s.d. <%= s.get("selesai") %> (<%= s.get("durasi") %> hari)</div>
         <p>
-            <c:forEach var="i" items="${s.items}">
-                <c:out value="${i.nama}"/> (<c:out value="${i.ukuran}"/>) x${i.jumlah}<br>
-            </c:forEach>
+            <% for (Map<String, Object> i : Tampilan.daftar(s.get("items"))) { %>
+                <%= Tampilan.h(i.get("nama")) %> (<%= Tampilan.h(i.get("ukuran")) %>) x<%= i.get("jumlah") %><br>
+            <% } %>
         </p>
-        <div class="price">Total Rp<fmt:formatNumber value="${s.total}" pattern="#,##0"/></div>
+        <div class="fw-semibold text-primary">Total Rp<%= Tampilan.rupiah(s.get("total")) %></div>
 
         <%-- Info pembayaran (muncul bila sudah ada transaksi) + link struk --%>
-        <c:if test="${not empty s.transaksi}">
-            <div class="mut">
-                Pembayaran: <c:out value="${s.transaksi.metode}"/> &middot;
-                <span class="tag ${s.transaksi.status == 'LUNAS' ? 'ok' : 'warn'}"><c:out value="${s.transaksi.statusLabel}"/></span>
-                <a class="btn sm sec" href="<c:url value='/transaksi/${s.transaksi.id}/struk'/>">Struk</a>
+        <% if (transaksi != null) { %>
+            <div class="text-muted small">
+                Pembayaran: <%= Tampilan.h(transaksi.get("metode")) %> &middot;
+                <span class="badge rounded-pill text-bg-<%= "LUNAS".equals(transaksi.get("status")) ? "success" : "warning" %>"><%= Tampilan.h(transaksi.get("statusLabel")) %></span>
+                <a class="btn btn-sm btn-outline-secondary" href="<%= base %>/transaksi/struk?id=<%= transaksi.get("id") %>">Struk</a>
             </div>
-        </c:if>
+        <% } %>
 
         <%-- Form bayar: hanya saat status MENUNGGU_PEMBAYARAN (FR-12) --%>
-        <c:if test="${s.status == 'MENUNGGU_PEMBAYARAN'}">
-            <form method="post" action="<c:url value='/sewa/${s.id}/bayar'/>" class="bar" style="margin-top:10px">
+        <% if ("MENUNGGU_PEMBAYARAN".equals(status)) { %>
+            <%-- enctype multipart karena ada unggahan file bukti transfer. Kolom yang tampil mengikuti metode (lihat script di bawah). --%>
+            <form method="post" enctype="multipart/form-data" action="<%= base %>/sewa/bayar?id=<%= s.get("id") %>" class="bar form-bayar d-flex flex-wrap gap-2 align-items-end mb-3" style="margin-top:10px">
                 <label>Metode
-                    <select name="metode" class="metode">
+                    <select name="metode" class="metode form-select">
                         <option value="DOMPET">Dompet digital</option>
                         <option value="TRANSFER">Transfer bank</option>
                     </select>
                 </label>
-                <label>Penyedia / bank<input name="penyedia" placeholder="GoPay / BCA"></label>
-                <label>No. telepon / rekening<input name="noTelepon"></label>
-                <label>Bukti transfer (nama berkas)<input name="buktiTransfer"></label>
-                <button class="btn" type="submit">Bayar</button>
+
+                <%-- Dompet digital --%>
+                <span class="grup-dompet d-flex flex-wrap gap-2">
+                    <label>Penyedia<select class="form-select" name="penyedia"><option>GoPay</option><option>OVO</option><option>DANA</option></select></label>
+                    <label>No. telepon<input class="form-control" name="noTelepon"></label>
+                </span>
+
+                <%-- Transfer bank --%>
+                <span class="grup-transfer d-none flex-wrap gap-2">
+                    <label>Nama bank<input class="form-control" name="namaBank" placeholder="BCA / BNI"></label>
+                    <label>No. rekening<input class="form-control" name="noRekening"></label>
+                    <label>Bukti transfer<input class="form-control" type="file" name="buktiTransfer" accept="image/*,.pdf"></label>
+                </span>
+
+                <button class="btn btn-primary" type="submit">Bayar</button>
             </form>
-        </c:if>
+        <% } %>
 
         <%-- Tombol batal: hanya bila pesanan masih boleh dibatalkan (FR-10) --%>
-        <c:if test="${s.dapatDibatalkan}">
-            <form method="post" action="<c:url value='/sewa/${s.id}/batal'/>" style="margin-top:8px">
-                <button class="btn sm red" type="submit">Batalkan</button>
+        <% if (Boolean.TRUE.equals(s.get("dapatDibatalkan"))) { %>
+            <form method="post" action="<%= base %>/sewa/batal?id=<%= s.get("id") %>" style="margin-top:8px">
+                <button class="btn btn-sm btn-danger" type="submit">Batalkan</button>
             </form>
-        </c:if>
+        <% } %>
     </div>
-</c:forEach>
+<% } %>
 
-<c:if test="${empty daftar}"><p class="mut">Belum ada riwayat sewa.</p></c:if>
+<% if (daftar.isEmpty()) { %><p class="text-muted small">Belum ada riwayat sewa.</p><% } %>
+
+<%-- Tampilkan kolom sesuai metode: DOMPET (penyedia, no. telepon) atau TRANSFER (bank, rekening, bukti) --%>
+<script>
+    document.querySelectorAll('.form-bayar').forEach(function (f) {
+        var pilih = f.querySelector('.metode');
+        function atur() {
+            var dompet = pilih.value === 'DOMPET';
+            // d-flex = tampil, d-none = sembunyi (class Bootstrap)
+            f.querySelector('.grup-dompet').classList.toggle('d-flex', dompet);
+            f.querySelector('.grup-dompet').classList.toggle('d-none', !dompet);
+            f.querySelector('.grup-transfer').classList.toggle('d-flex', !dompet);
+            f.querySelector('.grup-transfer').classList.toggle('d-none', dompet);
+        }
+        pilih.addEventListener('change', atur);
+        atur();
+    });
+</script>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp"/>

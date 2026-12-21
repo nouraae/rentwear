@@ -4,62 +4,70 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%@page import="rentwear.config.Tampilan"%>
 <%--
     HEADER: bagian atas semua halaman (<head>, menu navigasi, pesan).
     Dipanggil tiap halaman dengan: <jsp:include page="header.jsp"><jsp:param name="menu" value="..."/></jsp:include>
     param "menu" dipakai untuk menandai menu yang sedang aktif (class "on").
-    Menu yang tampil bergantung pada sessionScope.peran: Pelanggan / Admin / belum login.
+    Menu yang tampil bergantung pada session "peran": Pelanggan / Admin / belum login.
 --%>
+<%
+    String menu = request.getParameter("menu");
+    String peran = (String) session.getAttribute("peran");
+    String base = request.getContextPath();   // awalan alamat aplikasi (kosong bila dijalankan lewat mvn)
+%>
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>RentWear - Sewa Pakaian &amp; Fashion</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Varela+Round&display=swap">
+    <%-- Bootstrap 5 dari CDN (butuh internet). Ikon: Material Symbols. --%>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@400,0&display=block">
-    <link rel="stylesheet" href="<c:url value='/style.css'/>">
+    <link rel="stylesheet" href="<%= base %>/style.css">
 </head>
-<body>
-    <header class="nav">
-        <a class="brand" href="<c:url value='/'/>">
-            <span class="logo ms">checkroom</span>
-            <span class="bt"><b>RentWear</b><small>Sewa Fashion &amp; Adat</small></span>
-        </a>
+<body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg bg-white border-bottom sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-2" href="<%= base %>/">
+                <span class="brand-logo ms bg-primary text-white rounded-3">checkroom</span>
+                <span class="lh-1"><b>RentWear</b><br><small class="text-muted fw-normal" style="font-size:.7rem">Sewa Fashion &amp; Adat</small></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Menu">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menu">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link <%= "katalog".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/">Katalog</a></li>
 
-        <nav>
-            <a href="<c:url value='/'/>" class="${param.menu == 'katalog' ? 'on' : ''}">Katalog</a>
+                    <% if ("Pelanggan".equals(peran)) { %>
+                        <%-- Menu Pelanggan --%>
+                        <li class="nav-item"><a class="nav-link <%= "riwayat".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/riwayat">Riwayat Sewa</a></li>
+                        <li class="nav-item"><a class="nav-link <%= "ukuran".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/ukuran">Ukuran Saya</a></li>
+                        <li class="nav-item"><a class="nav-link <%= "profil".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/profil">Profil</a></li>
+                        <li class="nav-item"><a class="nav-link" href="<%= base %>/keluar">Keluar</a></li>
+                    <% } else if ("Admin".equals(peran)) { %>
+                        <%-- Menu Admin --%>
+                        <li class="nav-item"><a class="nav-link <%= "admin".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/admin">Pesanan</a></li>
+                        <li class="nav-item"><a class="nav-link <%= "produk".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/admin/produk">Kelola Pakaian</a></li>
+                        <li class="nav-item"><a class="nav-link <%= "transaksi".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/admin/transaksi">Transaksi</a></li>
+                        <li class="nav-item"><a class="nav-link" href="<%= base %>/keluar">Keluar</a></li>
+                    <% } else { %>
+                        <%-- Belum login --%>
+                        <li class="nav-item"><a class="nav-link <%= "login".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/login">Masuk</a></li>
+                        <li class="nav-item"><a class="nav-link <%= "daftar".equals(menu) ? "active fw-semibold" : "" %>" href="<%= base %>/daftar">Daftar</a></li>
+                    <% } %>
+                </ul>
+            </div>
+        </div>
+    </nav>
 
-            <c:choose>
-                <%-- Menu Pelanggan --%>
-                <c:when test="${sessionScope.peran == 'Pelanggan'}">
-                    <a href="<c:url value='/riwayat'/>" class="${param.menu == 'riwayat' ? 'on' : ''}">Riwayat Sewa</a>
-                    <a href="<c:url value='/ukuran'/>" class="${param.menu == 'ukuran' ? 'on' : ''}">Ukuran Saya</a>
-                    <a href="<c:url value='/profil'/>" class="${param.menu == 'profil' ? 'on' : ''}">Profil</a>
-                    <a href="<c:url value='/keluar'/>">Keluar</a>
-                </c:when>
-
-                <%-- Menu Admin --%>
-                <c:when test="${sessionScope.peran == 'Admin'}">
-                    <a href="<c:url value='/admin'/>" class="${param.menu == 'admin' ? 'on' : ''}">Pesanan</a>
-                    <a href="<c:url value='/admin/produk'/>" class="${param.menu == 'produk' ? 'on' : ''}">Kelola Pakaian</a>
-                    <a href="<c:url value='/admin/transaksi'/>" class="${param.menu == 'transaksi' ? 'on' : ''}">Transaksi</a>
-                    <a href="<c:url value='/keluar'/>">Keluar</a>
-                </c:when>
-
-                <%-- Belum login --%>
-                <c:otherwise>
-                    <a href="<c:url value='/login'/>" class="${param.menu == 'login' ? 'on' : ''}">Masuk</a>
-                    <a href="<c:url value='/daftar'/>" class="${param.menu == 'daftar' ? 'on' : ''}">Daftar</a>
-                </c:otherwise>
-            </c:choose>
-        </nav>
-    </header>
-
-    <main>
-        <%-- Pesan dari controller: "pesan" = berhasil (hijau), "galat" = gagal (kuning) --%>
-        <c:if test="${not empty pesan}"><div class="alert ok"><c:out value="${pesan}"/></div></c:if>
-        <c:if test="${not empty galat}"><div class="alert warn"><c:out value="${galat}"/></div></c:if>
+    <main class="container flex-grow-1 py-4">
+        <%-- Pesan dari servlet: "pesan" = berhasil (hijau), "galat" = gagal (kuning) --%>
+        <% if (request.getAttribute("pesan") != null) { %>
+            <div class="alert alert-success"><%= Tampilan.h(request.getAttribute("pesan")) %></div>
+        <% } %>
+        <% if (request.getAttribute("galat") != null) { %>
+            <div class="alert alert-warning"><%= Tampilan.h(request.getAttribute("galat")) %></div>
+        <% } %>

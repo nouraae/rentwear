@@ -1,36 +1,43 @@
 package rentwear.exception;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.ControllerAdvice;
-import org.springframework.web.bind.annotation.ExceptionHandler;
-import org.springframework.web.bind.annotation.ResponseStatus;
-import org.springframework.web.servlet.ModelAndView;
+import java.io.IOException;
 
-/** Menampilkan galat bisnis sebagai halaman (galat.jsp) alih-alih JSON. */
-@ControllerAdvice
-public class PenangananError {
+import javax.servlet.Filter;
+import javax.servlet.FilterChain;
+import javax.servlet.FilterConfig;
+import javax.servlet.ServletException;
+import javax.servlet.ServletRequest;
+import javax.servlet.ServletResponse;
+import javax.servlet.annotation.WebFilter;
+import javax.servlet.http.HttpServletResponse;
 
-    @ExceptionHandler(AksesDitolakException.class)
-    @ResponseStatus(HttpStatus.FORBIDDEN)
-    public ModelAndView akses(AksesDitolakException e) {
-        return halaman(e);
-    }
+/**
+ * Menangkap galat dari servlet mana pun lalu menampilkannya di galat.jsp.
+ * Di servlet cukup: throw new BisnisException("Stok tidak cukup");
+ */
+@WebFilter("/*")
+public class PenangananError implements Filter {
 
-    @ExceptionHandler(TidakDitemukanException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ModelAndView tidakAda(TidakDitemukanException e) {
-        return halaman(e);
-    }
+    // Servlet 3.1 mewajibkan dua method ini (kosong saja)
+    @Override
+    public void init(FilterConfig config) { }
 
-    @ExceptionHandler({ BisnisException.class, IllegalArgumentException.class, IllegalStateException.class })
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ModelAndView bisnis(RuntimeException e) {
-        return halaman(e);
-    }
+    @Override
+    public void destroy() { }
 
-    private ModelAndView halaman(RuntimeException e) {
-        ModelAndView mv = new ModelAndView("galat");
-        mv.addObject("pesanGalat", String.valueOf(e.getMessage()));
-        return mv;
+    @Override
+    public void doFilter(ServletRequest req, ServletResponse res, FilterChain chain) throws IOException, ServletException {
+        try {
+            chain.doFilter(req, res);
+        } catch (ServletException | RuntimeException e) {
+            Throwable sebab = (e instanceof ServletException && e.getCause() != null) ? e.getCause() : e;
+            if (!(sebab instanceof BisnisException || sebab instanceof IllegalArgumentException
+                    || sebab instanceof IllegalStateException)) {
+                throw e; // galat teknis (bug): biarkan tampil apa adanya
+            }
+            ((HttpServletResponse) res).setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            req.setAttribute("pesanGalat", String.valueOf(sebab.getMessage()));
+            req.getRequestDispatcher("/WEB-INF/views/galat.jsp").forward(req, res);
+        }
     }
 }

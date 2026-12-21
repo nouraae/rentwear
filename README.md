@@ -11,22 +11,28 @@ backend baru berupa kerangka kosong yang tiap berkasnya berisi komentar tentang 
 | **JDK 17** | Wajib | Cek: `java -version` harus 17.x. Unduh Microsoft OpenJDK 17 atau Temurin 17. |
 | **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans.) |
 | **Editor** | Pilih salah satu | **VS Code** (disarankan), atau **NetBeans 17+**. |
-| Browser (Chrome / Edge) | Wajib | Untuk membuka tampilan. Butuh internet karena font & ikon dari Google Fonts. |
+| Browser (Chrome / Edge) | Wajib | Untuk membuka tampilan. Butuh internet karena **Bootstrap 5** (CDN) dan ikon (Google Fonts) dimuat dari internet. |
 | **XAMPP (MySQL)** | **Wajib** | Database memakai MySQL lokal. Buka XAMPP Control Panel, klik **Start** pada MySQL (port 3306) sebelum menjalankan aplikasi. |
 | Git | Disarankan | Untuk berbagi kode antar anggota. |
 
-Tambahan untuk VS Code: pasang ekstensi **Extension Pack for Java** dan **Spring Boot Extension Pack**.
+Teknologi: **Servlet + JSP + JDBC** (seperti praktikum TP13/TP15), dengan versi yang sama seperti modul PBO: **Java EE 7 (Servlet 3.1, paket `javax.servlet`)**, JSP dengan scriptlet `<% %>` (tanpa JSTL, seperti modul), MySQL Connector/J 5.1 (`com.mysql.jdbc.Driver`), dan **Tomcat 9** (sudah tertanam di proyek, tidak perlu memasang Tomcat). Versi persis TP13/TP15 belum bisa kami cek; bila berbeda, samakan di `pom.xml`.
+
+Tambahan untuk VS Code: pasang ekstensi **Extension Pack for Java**.
 
 ---------------------------------------------------------------------------
 ## 2. Cara menjalankan (step by step)
 
 ### 0. Siapkan database (sekali saja)
-Template skema dan data uji (SQL) ada di **[SQL-TEMPLATE.md](SQL-TEMPLATE.md)**.
+Skema dan data uji ada di **[database/rentwear.sql](database/rentwear.sql)** (penjelasan kolom: **[SQL-TEMPLATE.md](SQL-TEMPLATE.md)**).
 1. Jalankan **MySQL** di XAMPP Control Panel (Start).
-2. Tidak perlu membuat database: `rentwear` dibuat otomatis saat aplikasi pertama dijalankan.
-3. Bawaan XAMPP: user `root`, sandi kosong. Bila berbeda, ubah `spring.datasource.username/password` di `application.properties` (jangan commit sandi pribadi).
-4. Tiap anggota memakai MySQL lokal masing-masing. Data uji bersama akan disediakan lewat seed saat entity sudah jadi.
-5. Gagal konek (`Communications link failure`)? MySQL belum menyala atau port 3306 dipakai program lain.
+2. Buka http://localhost/phpmyadmin > tab **SQL** > tempel seluruh isi `database/rentwear.sql` > **Go**. Database `rentwear` dan 9 tabel terbentuk. (Jalankan sekali saja; untuk mengulang, hapus dulu database `rentwear`.)
+3. Bawaan XAMPP: user `root`, sandi kosong. Bila berbeda, ubah konstanta `USER` / `SANDI` di `src/main/java/rentwear/config/Koneksi.java` (jangan commit sandi pribadi).
+4. Tiap anggota memakai MySQL lokal masing-masing.
+5. Gagal konek (`Communications link failure`)? MySQL belum menyala atau port 3306 dipakai program lain. `Unknown database 'rentwear'`? Langkah 2 belum dijalankan.
+
+**Akun admin awal** tersedia sebagai data seed di `rentwear.sql` (email `admin@rentwear.id`, sandi `admin123`, disimpan sebagai hash BCrypt). Akun ini baru bisa dipakai **setelah login dan registrasi asli selesai diimplementasikan** (Paket 1, saat ini masih TODO). Selama frontend dikembangkan, gunakan akses dummy lewat `DevServlet`: `/dev/masuk?peran=Admin` atau `/dev/masuk?peran=Pelanggan`. Jadi halaman Login dan Daftar saat ini belum berfungsi.
+
+Catatan: halaman bawaan memakai data tiruan, jadi bisa dilihat tanpa database. Database baru dipakai setelah kodemu memanggil `Koneksi.buka()`.
 
 ### A. Lewat terminal (paling mudah, semua editor sama)
 1. Pastikan JDK 17 dan Maven terpasang (`java -version`, `mvn -version`).
@@ -36,66 +42,103 @@ Template skema dan data uji (SQL) ada di **[SQL-TEMPLATE.md](SQL-TEMPLATE.md)**.
    ```
 3. Jalankan:
    ```
-   mvn spring-boot:run
+   mvn
    ```
-4. Tunggu sampai muncul tulisan `Started RentwearApplication`.
+   (sama dengan `mvn compile exec:java`; pertama kali agak lama karena mengunduh library.)
+4. Tunggu sampai muncul tulisan `Started RentWear -> http://localhost:8080`.
 5. Buka browser: **http://localhost:8080**
 6. Untuk berhenti: tekan `Ctrl + C` di terminal.
 
 Catatan:
 - Jika muncul `'mvn' is not recognized`, tutup lalu buka ulang terminal/VS Code (PATH baru terbaca setelah restart).
-- Jika muncul `No plugin found for prefix 'spring-boot'`, berarti terminal tidak berada di folder yang ada `pom.xml`.
-- Jika port 8080 terpakai: `mvn spring-boot:run "-Dspring-boot.run.arguments=--server.port=8083"` lalu buka http://localhost:8083.
-- Setelah mengubah file di `static/` (HTML/CSS/JS), cukup tekan **Ctrl + F5** di browser.
+- Jika muncul `No goals have been specified` atau `pom.xml not found`, terminal tidak berada di folder yang ada `pom.xml`.
+- Jika port 8080 terpakai: `mvn compile exec:java "-Dexec.args=8083"` lalu buka http://localhost:8083.
+- Setelah mengubah file `.jsp` / `style.css`, cukup tekan **Ctrl + F5** di browser.
   Setelah mengubah file Java, hentikan (Ctrl + C) lalu jalankan ulang.
 
 ### B. Lewat VS Code
-1. `File > Open Folder...` pilih folder `rentwear-starter`.
-2. Tunggu ekstensi Java selesai memuat proyek (ikon loading di kanan bawah).
-3. Buka `src/main/java/rentwear/RentwearApplication.java`, klik **Run** di atas `main`
-   (atau buka Spring Boot Dashboard > klik Run).
-4. Buka http://localhost:8080.
+**Persiapan (sekali saja)**
+1. Pasang **JDK 17** lalu cek di terminal: `java -version` (harus 17.x).
+2. Buka VS Code > menu Extensions (`Ctrl + Shift + X`) > cari dan pasang **Extension Pack for Java**. Restart VS Code setelah selesai.
+3. Nyalakan **MySQL** di XAMPP Control Panel (klik Start, tunggu hijau).
 
-### C. Lewat NetBeans (17 atau lebih baru)
-1. `File > Open Project...` pilih folder `rentwear-starter` (ikon proyek Maven akan terdeteksi).
-2. Klik kanan proyek > **Run Maven > Goals...** isi `spring-boot:run` > OK.
-   Atau buka `RentwearApplication.java`, klik kanan > **Run File**.
-3. Buka http://localhost:8080.
+**Menjalankan**
+1. `File > Open Folder...` pilih folder `rentwear-starter` (folder yang langsung berisi `pom.xml`, bukan folder di atasnya). Klik **Yes, I trust the authors** bila ditanya.
+2. Tunggu ikon loading di kiri bawah / kanan bawah selesai. Pertama kali bisa beberapa menit karena Maven mengunduh library. Pastikan tidak ada tulisan merah di panel **Problems**.
+3. Buka `src/main/java/rentwear/Server.java`.
+4. Klik tulisan **Run** yang muncul di atas `public static void main` (atau tekan `F5`, pilih Java bila diminta).
+5. Lihat panel **Terminal / Debug Console** di bawah. Tunggu sampai muncul `Started RentWear -> http://localhost:8080`.
+6. Buka browser: http://localhost:8080
+7. Berhenti: klik tombol kotak merah (Stop) di toolbar debug, atau `Ctrl + C` di terminal.
+
+**Cara lain**: buka terminal VS Code (`Ctrl + ` `) lalu ketik `mvn` (sama seperti cara A).
+
+**Kalau gagal**
+- `Communications link failure`: MySQL di XAMPP belum Start.
+- `Port 8080 was already in use`: ada program lain di port 8080; hentikan, atau pakai port lain (lihat catatan cara A).
+- Tombol Run tidak muncul: tunggu proyek selesai dimuat, atau `Ctrl + Shift + P` > **Java: Clean Java Language Server Workspace** > Restart.
+- `ClassNotFoundException` atau halaman 404 padahal aplikasi sudah jalan: jalankan lewat terminal dengan `mvn` (cara A).
+- Setelah mengubah file Java, hentikan lalu Run lagi. Mengubah file `.jsp` cukup refresh browser (`Ctrl + F5`).
+
+### C. Lewat NetBeans dengan Tomcat eksternal (seperti praktikum)
+Di NetBeans aplikasi dijalankan di **Apache Tomcat 9** yang terpasang terpisah (boleh Tomcat bawaan XAMPP), bukan Tomcat tertanam.
+
+**Persiapan (sekali saja)**
+1. Pasang **JDK 17**, lalu di NetBeans: `Tools > Java Platforms` pastikan JDK 17 terdaftar. Bila perlu atur `netbeans_jdkhome` di `etc/netbeans.conf` (folder instalasi NetBeans).
+2. Siapkan **Apache Tomcat 9** (atau 8.5), bukan 10 ke atas, karena memakai paket `javax.servlet` seperti modul. Unduh zip dari tomcat.apache.org lalu ekstrak, atau pakai folder Tomcat dari XAMPP.
+3. Daftarkan Tomcat di NetBeans: tab **Services** > klik kanan **Servers** > **Add Server...** > *Apache Tomcat or TomEE* > **Next** > isi **Server Location** dengan folder Tomcat tadi, isi user dan sandi (bebas, mis. `admin`) > **Finish**.
+4. Nyalakan **MySQL** di XAMPP Control Panel (klik Start).
+
+**Menjalankan**
+1. `File > Open Project...` pilih folder `rentwear-starter`. Proyek dengan ikon Maven akan terdeteksi; klik **Open Project**.
+2. Tunggu di kanan bawah sampai *Scanning projects* / *Downloading dependencies* selesai (pertama kali agak lama).
+3. Klik kanan proyek **rentwear** > **Properties** > **Run** > pada **Server** pilih Tomcat tadi > **OK**.
+4. Klik kanan proyek > **Clean and Build**, lalu klik kanan > **Run** (atau tombol panah hijau).
+5. Browser terbuka sendiri. Bila tidak, buka **http://localhost:8080/rentwear/** (ada `/rentwear` di depan alamat, sesuai nama aplikasi).
+6. Berhenti: tab **Services > Servers**, klik kanan Tomcat > **Stop**.
+
+**Kalau gagal**
+- `Communications link failure`: MySQL di XAMPP belum Start.
+- `release version 17 not supported` / `invalid target release`: NetBeans masih memakai JDK lama; atur ke JDK 17 (persiapan nomor 1) lalu *Clean and Build* ulang.
+- Halaman 404: pastikan alamatnya memakai `/rentwear/` di depan, dan Tomcat yang dipilih versi 9.
+- `Port 8080 was already in use`: hentikan program lain di port 8080 (mis. Tomcat yang jalan dari terminal), atau ganti port di `conf/server.xml` Tomcat.
+- Setelah mengubah file Java, jalankan ulang (Run). Mengubah `.jsp` cukup refresh browser (`Ctrl + F5`).
 
 ### Melihat halaman yang sudah jadi
 Halaman tampil memakai **data tiruan** (`dev/DataTiruan.java`) supaya tampilan bisa dilihat sebelum backend jadi.
 Jalankan aplikasi dulu (cara A/B/C), lalu buka alamat berikut di browser.
+**Pada cara C (NetBeans) tambahkan `/rentwear` setelah `localhost:8080`**, mis. `http://localhost:8080/rentwear/produk?id=1`.
 
 **Tanpa login**
 
 | Alamat | Halaman |
 |---|---|
 | http://localhost:8080/ | Katalog (cari, filter, urut) |
-| http://localhost:8080/produk/1 | Detail produk (id 1-4) |
+| http://localhost:8080/produk?id=1 | Detail produk (id 1-4) |
 | http://localhost:8080/login | Masuk |
 | http://localhost:8080/daftar | Daftar akun |
 
-**Sebagai pelanggan** - buka dulu http://localhost:8080/dev/masuk/Pelanggan
+**Sebagai pelanggan** - buka dulu http://localhost:8080/dev/masuk?peran=Pelanggan
 
 | Alamat | Halaman |
 |---|---|
 | http://localhost:8080/riwayat | Riwayat penyewaan |
 | http://localhost:8080/ukuran | Ukuran badan saya |
 | http://localhost:8080/profil | Profil |
-| http://localhost:8080/transaksi/11/struk | Struk pembayaran |
+| http://localhost:8080/transaksi/struk?id=11 | Struk pembayaran |
 
-**Sebagai admin** - buka dulu http://localhost:8080/dev/masuk/Admin
+**Sebagai admin** - buka dulu http://localhost:8080/dev/masuk?peran=Admin
 
 | Alamat | Halaman |
 |---|---|
 | http://localhost:8080/admin | Dashboard penyewaan |
 | http://localhost:8080/admin/produk | Kelola produk |
-| http://localhost:8080/admin/kalender/1 | Kalender ketersediaan produk id 1 |
+| http://localhost:8080/admin/kalender?id=1 | Kalender ketersediaan produk id 1 |
 | http://localhost:8080/admin/transaksi | Verifikasi transaksi |
 
 Tombol simpan/kirim di form belum semuanya bekerja dan akan menampilkan pesan "Belum diimplementasikan".
 Kolom kata sandi sudah punya tombol ikon mata untuk melihat/menyembunyikan sandi.
-Hapus `DevController` dan `DataTiruan` setelah login dan data asli selesai.
+Hapus `DevServlet` dan `DataTiruan` setelah login dan data asli selesai.
 
 ---------------------------------------------------------------------------
 ## 2b. Kerja bersama lewat GitHub (step by step)
@@ -157,14 +200,14 @@ Salah commit pesan atau lupa satu berkas, **belum** di-push: `git add .` lalu `g
 ### Aturan agar tidak bentrok
 - Edit hanya berkas paketmu (lihat bagian 4). Perlu mengubah berkas paket lain, kabari pemiliknya dulu.
 - Jangan ubah signature method milik paket lain (kontrak, bagian 4).
-- Jangan commit sandi MySQL pribadi di `application.properties`.
+- Jangan commit sandi MySQL pribadi di `config/Koneksi.java`.
 - Bila muncul `CONFLICT` saat `git pull`, buka berkas yang bertanda `<<<<<<<`, pilih isi yang benar, hapus tandanya, lalu `git add .` dan `git commit`. Bila ragu, tanya sebelum memilih.
 - Jangan `git push --force`.
 
 ---------------------------------------------------------------------------
-## 3. Struktur folder dan arsitektur (MVC dengan JSP)
+## 3. Struktur folder dan arsitektur (MVC: Servlet + JSP + JDBC)
 
-Seperti TP13/TP15: **Model - View (JSP) - Controller**. Controller memakai Spring MVC (`@Controller`), view memakai JSP + JSTL.
+Seperti TP13/TP15: **Model - View (JSP) - Controller (Servlet)**, akses database lewat **JDBC**.
 
 Keterangan penanda:
 - **[ISI]** = folder/berkas yang harus diisi anggota (sekarang masih kerangka berisi komentar `TODO`).
@@ -173,56 +216,74 @@ Keterangan penanda:
 
 ```
 rentwear-starter
-├─ pom.xml                              [JADI]  packaging war, wajib agar JSP jalan
+├─ pom.xml                              [JADI]  packaging war + library (Java EE 7, MySQL 5.1, BCrypt)
 ├─ README.md                            [JADI]
-├─ SQL-TEMPLATE.md                      [JADI]  acuan skema + seed MySQL (tabel dibuat otomatis oleh Hibernate)
+├─ SQL-TEMPLATE.md                      [JADI]  penjelasan kolom tiap tabel
+├─ database/rentwear.sql                [JADI]  skema 9 tabel + data uji, dijalankan sekali di phpMyAdmin
 ├─ .gitignore                           [JADI]
 └─ src/main
    ├─ java/rentwear
-   │  ├─ RentwearApplication.java       [JADI]  titik masuk, jangan diubah
-   │  ├─ config/                        [JADI]  LocaleIndonesia (format Rp150.000)
-   │  ├─ exception/                     [JADI]  BisnisException dkk + PenangananError -> galat.jsp
+   │  ├─ Server.java                    [JADI]  titik masuk: menyalakan Tomcat tertanam, jangan diubah
+   │  ├─ config/                        [JADI]
+   │  │  ├─ Koneksi.java                koneksi JDBC ke MySQL: Koneksi.buka()
+   │  │  └─ Tampilan.java               pembantu JSP: h() aman HTML, rupiah() format Rp150.000
+   │  ├─ exception/                     [JADI]  penanganan galat -> tampil di galat.jsp
+   │  │  ├─ BisnisException.java           galat aturan bisnis (stok habis, data tidak ada, akses ditolak)
+   │  │  └─ PenangananError.java           menangkap galat dan menampilkannya di galat.jsp
    │  ├─ dev/                           [HAPUS] DataTiruan (data tiruan sementara)
    │  │
-   │  ├─ model/                         [ISI]   entity + logika OOP (26 class, lihat bagian 4)
-   │  ├─ repository/                    [ISI]   PenggunaRepository, ProdukRepository,
-   │  │                                         PenyewaanRepository, TransaksiRepository
-   │  ├─ service/                       [ISI]   AuthService, Katalog, ManajerKetersediaan, SewaService
-   │  └─ controller/                    [ISI]   routing sudah ada, isi method masih TODO
-   │     ├─ Akses.java                  [JADI]  pengecekan hak akses
-   │     └─ DevController.java          [HAPUS] login tiruan /dev/masuk/{peran}
+   │  ├─ model/                         [ISI]   26 class (lihat bagian 4) + logika OOP; class yang butuh
+   │  │                                         database memakai JDBC langsung (Koneksi.buka(), PreparedStatement)
+   │  └─ controller/                    [ISI]   Servlet (@WebServlet): rute sudah ada, isi method masih TODO
+   │     ├─ BaseServlet.java            [JADI]  pembantu: cek peran, tampil JSP, redirect, pesan
+   │     └─ DevServlet.java             [HAPUS] login tiruan /dev/masuk?peran=...
    │
-   ├─ webapp/WEB-INF/views              [JADI]  JSP = View, tinggal disambung ke data asli
-   │  ├─ layout/                        header.jsp, footer.jsp
-   │  ├─ katalog, produk-detail, login, daftar, profil, ukuran, riwayat, struk, galat (.jsp)
-   │  └─ admin/                         dashboard, produk, kalender, transaksi (.jsp)
-   └─ resources
-      ├─ application.properties         [JADI]  koneksi MySQL (jangan commit sandi pribadi)
-      └─ static/                        [JADI]  style.css, site.js, img/
+   ├─ webapp                            [JADI]  View + berkas statis
+   │  ├─ style.css, site.js, img/       berkas statis (alamat /style.css, /img/...). Tampilan memakai Bootstrap 5 (CDN di header.jsp); style.css hanya tambahan kecil
+   │  └─ WEB-INF/views                  JSP, tinggal disambung ke data asli
+   │     ├─ layout/                     header.jsp, footer.jsp
+   │     ├─ katalog, produk-detail, login, daftar, profil, ukuran, riwayat, struk, galat (.jsp)
+   │     └─ admin/                      dashboard, produk, kalender, transaksi (.jsp)
 
 src/test/java/rentwear                  [ISI]   opsional: uji kelasmu (JUnit)
 ```
 
-Ringkas: yang kamu kerjakan hanya empat folder di `src/main/java/rentwear/`
-(`model`, `repository`, `service`, `controller`), ditambah sedikit penyesuaian JSP di bagian milik paketmu.
+Ringkas: yang kamu kerjakan hanya dua folder di `src/main/java/rentwear/` (`model` dan `controller`), ditambah sedikit penyesuaian JSP di bagian milik paketmu. Tidak ada service, repository, atau DTO: class model langsung memakai JDBC.
 
-Alur: browser -> `Controller` (@GetMapping/@PostMapping) -> panggil `service/model` -> `model.addAttribute("x", data)` -> return nama JSP -> JSP menampilkan dengan EL `${x}` dan JSTL.
-JSP memakai EL, jadi data tiruan (Map) bisa diganti objek model tanpa mengubah JSP (`${p.nama}` jalan untuk Map maupun getter `getNama()`).
+### Contoh JDBC (standar penulisan untuk semua anggota)
+Selalu memakai `Connection`, `PreparedStatement`, dan `ResultSet` di dalam try-with-resources, dengan tanda `?` (jangan menggabungkan string SQL):
+```java
+try (Connection c = Koneksi.buka();
+     PreparedStatement ps = c.prepareStatement("SELECT * FROM produk WHERE id_produk = ?")) {
+
+    ps.setInt(1, id);
+
+    ResultSet rs = ps.executeQuery();
+    if (rs.next()) {
+        String nama = rs.getString("nama");
+        double harga = rs.getDouble("harga_dasar");
+    }
+}
+```
+Untuk INSERT / UPDATE / DELETE pakai `ps.executeUpdate()`. Proses yang mengubah beberapa tabel sekaligus memakai transaksi (contoh di komentar `Koneksi.java`).
+
+Kata sandi: `BCrypt.hashpw(sandi, BCrypt.gensalt())` saat daftar dan `BCrypt.checkpw(sandi, hash)` saat login (`org.mindrot.jbcrypt.BCrypt`).
 
 ### Halaman dan route per paket
 
-| Paket | Controller | Route | JSP |
+| Paket | Servlet | Route | JSP |
 |---|---|---|---|
-| 1 Akun | `AuthController` | `/login`, `/daftar`, `/keluar`, `/profil` | login, daftar, profil |
-| 2 Produk & Katalog | `KatalogController`, `AdminProdukController` | `/`, `/produk/{id}`, `/admin/produk` (+ simpan, hapus) | katalog (cari, filter, urut), produk-detail, admin/produk |
-| 3 Ketersediaan | `AdminStokController` | `/admin/kalender/{id}` | admin/kalender; bagian stok per ukuran di produk-detail |
-| 4 Ukuran | `UkuranController` | `/ukuran` | ukuran; bagian rekomendasi ukuran di produk-detail; filter "sesuai ukuran saya" di katalog |
-| 5 Penyewaan | `SewaController`, `AdminSewaController` | `/sewa`, `/riwayat`, `/admin` (serahkan, kembali) | riwayat, admin/dashboard |
-| 6 Pembayaran | `PembayaranController`, `AdminTransaksiController` | `/sewa/{id}/bayar`, `/transaksi/{id}/struk`, `/admin/transaksi` | struk, bagian bayar di riwayat, admin/transaksi |
+| 1 Akun | `AuthServlet` | `/login`, `/daftar`, `/keluar`, `/profil` | login, daftar, profil |
+| 2 Produk & Katalog | `KatalogServlet`, `AdminProdukServlet` | `/`, `/produk?id=`, `/admin/produk` (+ `/admin/produk/hapus`) | katalog (cari, filter, urut), produk-detail, admin/produk |
+| 3 Ketersediaan | `AdminStokServlet` | `/admin/kalender?id=`, `/admin/kalender/stok` | admin/kalender; bagian stok per ukuran di produk-detail |
+| 4 Ukuran | `UkuranServlet` | `/ukuran` | ukuran; bagian rekomendasi ukuran di produk-detail; filter "sesuai ukuran saya" di katalog |
+| 5 Penyewaan | `SewaServlet`, `AdminSewaServlet` | `/sewa`, `/sewa/batal`, `/riwayat`, `/admin`, `/admin/sewa/serahkan`, `/admin/sewa/kembali` | riwayat, admin/dashboard |
+| 6 Pembayaran | `PembayaranServlet`, `AdminTransaksiServlet` | `/sewa/bayar`, `/transaksi/struk?id=`, `/admin/transaksi`, `/admin/transaksi/verifikasi` | struk, bagian bayar di riwayat, admin/transaksi |
 
-Catatan: route `/ukuran` (FR-08) sengaja dipisah ke `UkuranController` supaya Paket 1 (`AuthController`) dan Paket 4 tidak mengedit berkas yang sama.
+Catatan: route `/ukuran` (FR-08) sengaja dipisah ke `UkuranServlet` supaya Paket 1 (`AuthServlet`) dan Paket 4 tidak mengedit berkas yang sama.
+Id dikirim sebagai parameter (`?id=5`); di servlet dibaca dengan `id(req)`.
 
-Tiap controller berisi komentar `PJ:` dan `TODO:`. Satu JSP boleh disentuh beberapa orang (mis. `riwayat.jsp`
+Tiap servlet berisi komentar `PJ:` dan `TODO:`. Satu JSP boleh disentuh beberapa orang (mis. `riwayat.jsp`
 dipegang Paket 5, tetapi bagian bayarnya milik Paket 6; `produk-detail.jsp` dipegang Paket 2, tetapi bagian stok milik Paket 3 dan rekomendasi ukuran milik Paket 4); sepakati sebelum mengubah bagian orang lain.
 
 ---------------------------------------------------------------------------
@@ -232,12 +293,12 @@ Mengikuti Tabel 3.9 proposal (urutan paket = urutan anggota di laporan).
 
 | Paket | PJ | Modul / FR | Class | Pekerjaan tambahan |
 |---|---|---|---|---|
-| 1 Akun | Nur Afni | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, method penghubung Pelanggan/Admin |
-| 2 Produk & Katalog | Milla | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | `ProdukRepository`, `KatalogController`, `AdminProdukController`, cari/filter/urut, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
-| 3 Ketersediaan | Mutiara | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) |
-| 4 Ukuran | Naura | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | halaman `/ukuran`, rekomendasi ukuran, dasar filter "sesuai ukuran saya" (fitur unggulan #2) |
-| 5 Penyewaan | Neila | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda |
-| 6 Pembayaran | Tiara | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa |
+| 1 Akun | Nur Afni | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthServlet`, JDBC tabel `pengguna`, hash BCrypt, session (`HttpSession`), method penghubung Pelanggan/Admin |
+| 2 Produk & Katalog | Milla | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | JDBC tabel `produk`, `KatalogServlet`, `AdminProdukServlet`, cari/filter/urut, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
+| 3 Ketersediaan | Mutiara | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokServlet`, JDBC `stok_produk` + `jadwal_sewa`, kalender (tabel biasa), logika tumpang tindih tanggal (fitur unggulan #1) |
+| 4 Ukuran | Naura | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | `UkuranServlet` (`/ukuran`), JDBC `ukuran_pelanggan`, rekomendasi ukuran (tabel konversi + if-else), dasar filter "sesuai ukuran saya" (fitur unggulan #2) |
+| 5 Penyewaan | Neila | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaServlet`, `AdminSewaServlet`, JDBC `penyewaan` + `item_sewa` + `data_pengembalian`, urutan status (if-else/switch), denda |
+| 6 Pembayaran | Tiara | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `PembayaranServlet`, `AdminTransaksiServlet`, JDBC `transaksi`, struk, verifikasi mengubah status sewa |
 
 ### Titik temu antar paket (kontrak, proposal 3.4.1)
 - `Penyewaan` (5) memanggil `ManajerKetersediaan.cekKetersediaan()` dan `reservasi()` (3).
@@ -252,17 +313,18 @@ Paket 2 dan Paket 4 paling bergantung satu sama lain (katalog memakai panduan uk
 Selama menunggu kelas paket lain selesai, uji kelasmu dengan data tiruan (dummy).
 **Jangan mengubah signature method milik paket lain tanpa persetujuan.**
 
+
 ---------------------------------------------------------------------------
 ## 5. Cek silang dengan laporan
 
-**Beda signature dari diagram** (sengaja, karena butuh dependensi saat memakai Spring):
+**Beda signature dari diagram** (sengaja, karena butuh parameter tambahan):
 - `Pelanggan.registrasi()` bersifat static dan mengembalikan `Pelanggan` (diagram: boolean).
 - `lihatKatalog(Katalog)`, `pesanSewa(ManajerKetersediaan, ...)`, `batalkanSewa(Penyewaan)` menerima parameter tambahan.
 - `Admin.tambahProduk/ubahProduk/hapusProduk` menerima `Katalog`; `catatPengembalian(d, tglKembali, kondisi)`.
 - `Penyewaan.tambahItem(manajer, ...)`, `ManajerKetersediaan.reservasi/lepaskanJadwal` menerima `idSewa`, `Transaksi.verifikasi(setuju, admin)`.
-- `Katalog` memakai `ProdukRepository` (bukan atribut `daftarProduk`) dan method filter menerima daftar `sumber`.
+- `Katalog` boleh membaca langsung dari tabel `produk` lewat JDBC (bukan menyimpan atribut `daftarProduk`).
 
 **Perlu keputusan kelompok:**
 - Rumus denda dan biaya kerusakan belum ada di laporan (hanya atribut `dendaPerHari` dan `biayaKerusakan`). Usulan ada di komentar `model/DataPengembalian.java`: denda = hari telat x tarif harian sewa, kerusakan = 0 / 25% / 100% total sewa. Teks di `produk-detail.jsp` sudah mengikuti usulan ini.
-- Laporan tidak menyebut database. MySQL (via Spring Data JPA) adalah pilihan implementasi; sebaiknya satu kalimat ditambahkan ke laporan.
+- Laporan tidak menyebut database. MySQL (lewat JDBC) adalah pilihan implementasi; sebaiknya satu kalimat ditambahkan ke laporan.
 - `BayarDiTempat` hanya muncul di satu baris Tabel 2.4 halaman 14, tidak ada di class diagram maupun hitungan 26 class. Tidak diimplementasikan; hapus barisnya dari laporan.

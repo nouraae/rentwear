@@ -24,7 +24,7 @@ package rentwear.model;
  *
  * CATATAN:
  *   - OOP: Abstraction + Inheritance + Polymorphism. Tidak ada pakaian "umum": tiap jenis punya tarif, detail, dan panduan ukuran sendiri.
- *   - Jadikan @Entity @Inheritance(SINGLE_TABLE) agar Gaun/Jas/PakaianAdat/Aksesoris tersimpan satu tabel.
+ *   - Gaun/Jas/PakaianAdat/Aksesoris tersimpan satu tabel `produk` (kolom jenis membedakan); baca/tulis lewat JDBC.
  *   - Dipanggil ItemSewa.hitungSubtotal() (modul Penyewaan) lewat hitungHargaSewa() -> jangan ubah signature tanpa kabar.
  */
 public class Produk {

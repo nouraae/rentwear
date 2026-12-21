@@ -1,0 +1,47 @@
+/* RentWear: tampilan utama memakai Bootstrap 5 (dimuat di layout/header.jsp).
+   File ini hanya berisi bagian kecil yang tidak ada di Bootstrap. */
+body { background: #fff8f1; }
+.ms { font-family: 'Material Symbols Outlined'; font-weight: 400; font-style: normal; display: inline-block;
+      width: 1em; height: 1em; line-height: 1; overflow: hidden; white-space: nowrap; vertical-align: middle; font-size: 1.2em; }
+.brand-logo { width: 40px; height: 40px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+
+/* gambar produk (rasio 3:4) */
+.thumb { aspect-ratio: 3/4; overflow: hidden; background: #fcf1dd; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+a.item { transition: transform .12s, box-shadow .12s; }
+a.item:hover { transform: translateY(-2px); box-shadow: 0 .4rem 1rem rgba(0,0,0,.12); }
+.hero-img { width: 100%; height: 280px; object-fit: cover; }
+
+/* pilihan ukuran pada halaman detail (radio disembunyikan, label berfungsi sebagai tombol) */
+.sizes { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0 12px; }
+.sz { border: 1px solid #ced4da; border-radius: .5rem; padding: 6px 16px; cursor: pointer; background: #fff; text-align: center; }
+.sz:hover { border-color: #0d6efd; }
+.sz:has(input:checked) { border-color: #0d6efd; background: #0d6efd; color: #fff; }
+.sz:has(input:checked) small { color: #dde3ff; }
+.sz.off { opacity: .4; cursor: not-allowed; }
+
+/* garis langkah status pesanan */
+.steps { display: flex; list-style: none; margin: 10px 0 12px; padding: 0; }
+.steps li { flex: 1; text-align: center; font-size: .8rem; color: #6c757d; padding-top: 22px; position: relative; }
+.steps li::before { content: ""; position: absolute; top: 2px; left: 50%; width: 14px; height: 14px; border-radius: 50%;
+                    background: #fff; border: 2px solid #ced4da; transform: translateX(-50%); z-index: 1; }
+.steps li::after { content: ""; position: absolute; top: 8px; left: -50%; width: 100%; height: 2px; background: #ced4da; }
+.steps li:first-child::after { display: none; }
+.steps li.done { color: #212529; }
+.steps li.done::before, .steps li.now::before { background: #0d6efd; border-color: #0a58ca; }
+.steps li.done::after, .steps li.now::after { background: #0d6efd; }
+.steps li.now { color: #0a58ca; font-weight: 600; }
+
+/* struk */
+pre.struk { background: #201b0f; color: #fbf0dc; padding: 14px; border-radius: .5rem; overflow: auto; }
+
+/* kolom kata sandi dengan tombol lihat/sembunyikan (dibuat site.js) */
+.pw { position: relative; display: flex; }
+.pw input { flex: 1; width: 100%; padding-right: 46px; }
+.pw-b { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 32px; height: 32px;
+        display: inline-flex; align-items: center; justify-content: center; background: none; border: 0;
+        border-radius: 50%; cursor: pointer; color: #6c757d; font-size: 1.3rem; }
+.pw-b:hover { background: #e9ecef; }
+
+/* label di dalam form: teks di atas kolom isian */
+.bar label { display: flex; flex-direction: column; gap: 2px; font-size: .85rem; }

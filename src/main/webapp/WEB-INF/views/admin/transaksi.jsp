@@ -4,47 +4,50 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
-<%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN ADMIN: VERIFIKASI TRANSAKSI (FR-13) di alamat "/admin/transaksi".
-    Data dari AdminTransaksiController: "daftar" = semua transaksi.
-    Tombol Setujui/Tolak dikirim ke POST /admin/transaksi/{id}/verifikasi dengan setuju=true/false.
+    Data dari AdminTransaksiServlet: "daftar" = semua transaksi.
+    Tombol Setujui/Tolak dikirim ke POST /admin/transaksi/verifikasi?id=.. dengan setuju=true/false.
 --%>
+<%
+    String base = request.getContextPath();
+    List<Map<String, Object>> daftar = Tampilan.daftar(request.getAttribute("daftar"));
+%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="transaksi"/></jsp:include>
 
-<h1>Verifikasi Transaksi</h1>
+<h1 class="h3 mb-3">Verifikasi Transaksi</h1>
 
-<div class="card">
-    <table>
+<div class="card card-body mb-3">
+    <table class="table table-hover align-middle mb-0">
         <tr><th>#</th><th>Pesanan</th><th>Pelanggan</th><th>Metode</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
 
-        <c:forEach var="t" items="${daftar}">
+        <% for (Map<String, Object> t : daftar) { %>
             <tr>
-                <td>${t.id}</td>
-                <td>#${t.idSewa}</td>
-                <td><c:out value="${t.pelanggan}"/></td>
-                <td><c:out value="${t.metode}"/></td>
-                <td>Rp<fmt:formatNumber value="${t.total}" pattern="#,##0"/></td>
-                <td><span class="tag warn"><c:out value="${t.statusLabel}"/></span></td>
+                <td><%= t.get("id") %></td>
+                <td>#<%= t.get("idSewa") %></td>
+                <td><%= Tampilan.h(t.get("pelanggan")) %></td>
+                <td><%= Tampilan.h(t.get("metode")) %></td>
+                <td>Rp<%= Tampilan.rupiah(t.get("total")) %></td>
+                <td><span class="badge rounded-pill text-bg-warning"><%= Tampilan.h(t.get("statusLabel")) %></span></td>
                 <td>
                     <%-- Tombol hanya muncul bila transaksi menunggu verifikasi --%>
-                    <c:if test="${t.status == 'MENUNGGU_VERIFIKASI'}">
-                        <form method="post" action="<c:url value='/admin/transaksi/${t.id}/verifikasi'/>" style="display:inline">
+                    <% if ("MENUNGGU_VERIFIKASI".equals(t.get("status"))) { %>
+                        <form method="post" action="<%= base %>/admin/transaksi/verifikasi?id=<%= t.get("id") %>" style="display:inline">
                             <input type="hidden" name="setuju" value="true">
-                            <button class="btn sm" type="submit">Setujui</button>
+                            <button class="btn btn-sm btn-primary" type="submit">Setujui</button>
                         </form>
-                        <form method="post" action="<c:url value='/admin/transaksi/${t.id}/verifikasi'/>" style="display:inline">
+                        <form method="post" action="<%= base %>/admin/transaksi/verifikasi?id=<%= t.get("id") %>" style="display:inline">
                             <input type="hidden" name="setuju" value="false">
-                            <button class="btn sm red" type="submit">Tolak</button>
+                            <button class="btn btn-sm btn-danger" type="submit">Tolak</button>
                         </form>
-                    </c:if>
+                    <% } %>
                 </td>
             </tr>
-        </c:forEach>
+        <% } %>
     </table>
 
-    <c:if test="${empty daftar}"><p class="mut">Belum ada transaksi.</p></c:if>
+    <% if (daftar.isEmpty()) { %><p class="text-muted small">Belum ada transaksi.</p><% } %>
 </div>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp"/>

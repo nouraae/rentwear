@@ -8,7 +8,7 @@ package rentwear.model;
  *   - idPengguna: int
  *   - nama: String
  *   - email: String
- *   - kataSandi: String  (PRIVATE, simpan dalam bentuk HASH, mis. BCrypt)
+ *   - kataSandi: String  (PRIVATE, simpan dalam bentuk HASH, BCrypt: BCrypt.hashpw(sandi, BCrypt.gensalt()) dan BCrypt.checkpw(sandi, hash))
  *   - noTelepon: String
  *
  * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
@@ -20,8 +20,8 @@ package rentwear.model;
  *
  * CATATAN:
  *   - OOP: Abstraction (kelas abstrak), Encapsulation (kataSandi private), Inheritance (induk Pelanggan & Admin).
- *   - Jadikan @Entity dengan @Inheritance (mis. SINGLE_TABLE) + @DiscriminatorColumn agar subkelas tersimpan satu tabel.
- *   - Validasi email unik dan kata sandi minimal 6 karakter ada di AuthService / registrasi().
+ *   - Pelanggan dan Admin tersimpan di satu tabel `pengguna` (kolom peran membedakan); baca/tulis lewat JDBC (Koneksi.buka(), PreparedStatement).
+ *   - Validasi email unik dan kata sandi minimal 6 karakter ada di Pelanggan.registrasi().
  *   - Dipakai semua halaman lewat getPeran() untuk hak akses (kontrak dengan semua anggota).
  */
 public class Pengguna {

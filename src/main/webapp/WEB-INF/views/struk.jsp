@@ -4,12 +4,12 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
-<%-- HALAMAN STRUK (FR-12). "struk" = teks dari Transaksi.buatStruk(), dikirim PembayaranController. --%>
+<%@page import="rentwear.config.Tampilan"%>
+<%-- HALAMAN STRUK (FR-12). "struk" = teks dari Transaksi.buatStruk(), dikirim PembayaranServlet. --%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="riwayat"/></jsp:include>
 
-<h1>Struk Transaksi</h1>
-<pre class="struk"><c:out value="${struk}"/></pre>
-<a class="btn sec" href="<c:url value='/riwayat'/>">Kembali</a>
+<h1 class="h3 mb-3">Struk Transaksi</h1>
+<pre class="struk"><%= Tampilan.h(request.getAttribute("struk")) %></pre>
+<a class="btn btn-outline-secondary" href="<%= request.getContextPath() %>/riwayat">Kembali</a>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp"/>

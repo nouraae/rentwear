@@ -4,106 +4,122 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
-<%@taglib prefix="fmt" uri="jakarta.tags.fmt"%>
+<%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN KATALOG (FR-05) di alamat "/".
-    Data dari KatalogController: "produk" = daftar pakaian (sudah difilter).
-    Filter dikirim lewat GET, nilainya dibaca lagi lewat ${param.xxx} agar pilihan tetap terlihat.
+    Data dari KatalogServlet: "produk" = daftar pakaian (sudah difilter).
+    Filter dikirim lewat GET, nilainya dibaca lagi lewat request.getParameter agar pilihan tetap terlihat.
 --%>
+<%
+    String base = request.getContextPath();
+    boolean pelanggan = "Pelanggan".equals(session.getAttribute("peran"));
+    List<Map<String, Object>> produk = Tampilan.daftar(request.getAttribute("produk"));
+
+    // nilai filter yang sedang dipilih ("" bila kosong)
+    String q = request.getParameter("q") == null ? "" : request.getParameter("q");
+    String kategori = request.getParameter("kategori") == null ? "" : request.getParameter("kategori");
+    String ukuran = request.getParameter("ukuran") == null ? "" : request.getParameter("ukuran");
+    String hargaMaks = request.getParameter("hargaMaks") == null ? "" : request.getParameter("hargaMaks");
+    String urut = request.getParameter("urut") == null ? "" : request.getParameter("urut");
+    String sesuai = request.getParameter("sesuai") == null ? "" : request.getParameter("sesuai");
+%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="katalog"/></jsp:include>
 
 <%-- 1. Banner atas --%>
-<section class="hero">
-    <div class="hero-t">
-        <span class="pill-y"><span class="ms">auto_awesome</span>Cek jadwal &amp; cocokkan ukuran otomatis</span>
-        <h1>Tampil Memukau Tanpa Harus Beli Baru</h1>
+<section class="row align-items-center g-4 bg-primary text-white rounded-4 p-4 mb-4 mx-0">
+    <div class="col-lg-7">
+        <span class="badge rounded-pill text-bg-warning"><span class="ms">auto_awesome</span> Cek jadwal &amp; cocokkan ukuran otomatis</span>
+        <h1 class="display-6 fw-bold my-3">Tampil Memukau Tanpa Harus Beli Baru</h1>
         <p>Pilih gaun pesta, jas formal, atau pakaian adat. Pastikan stok tersedia di tanggal acaramu dan pas dengan ukuran tubuhmu sebelum memesan.</p>
-        <div class="hero-a">
-            <a class="btn y" href="#hasil">Jelajahi katalog <span class="ms">arrow_downward</span></a>
-            <c:if test="${sessionScope.peran == 'Pelanggan'}">
-                <a class="btn w" href="<c:url value='/ukuran'/>"><span class="ms">straighten</span>Hitung ukuran tubuh</a>
-            </c:if>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-warning" href="#hasil">Jelajahi katalog <span class="ms">arrow_downward</span></a>
+            <% if (pelanggan) { %>
+                <a class="btn btn-light" href="<%= base %>/ukuran"><span class="ms">straighten</span>Hitung ukuran tubuh</a>
+            <% } %>
         </div>
     </div>
-    <div class="hero-i"><img src="<c:url value='/img/butik.png'/>" alt="Koleksi gaun, jas, dan kebaya RentWear"></div>
+    <div class="col-lg-5"><img class="hero-img rounded-4" src="<%= base %>/img/butik.png" alt="Koleksi gaun, jas, dan kebaya RentWear"></div>
 </section>
 
 <%-- 2. Form cari, filter, dan urut --%>
-<form class="card bar filter" method="get" action="<c:url value='/'/>">
+<form class="card card-body mb-3 bar d-flex flex-row flex-wrap gap-2 align-items-end" method="get" action="<%= base %>/">
     <label>Cari
-        <input name="q" value="<c:out value='${param.q}'/>" placeholder="nama / kategori / warna">
+        <input class="form-control" name="q" value="<%= Tampilan.h(q) %>" placeholder="nama / kategori / warna">
     </label>
 
     <label>Jenis
-        <select name="kategori">
+        <select class="form-select" name="kategori">
             <option value="">Semua</option>
-            <option value="GAUN"      ${param.kategori == 'GAUN' ? 'selected' : ''}>Gaun</option>
-            <option value="JAS"       ${param.kategori == 'JAS' ? 'selected' : ''}>Jas</option>
-            <option value="ADAT"      ${param.kategori == 'ADAT' ? 'selected' : ''}>Pakaian Adat</option>
-            <option value="AKSESORIS" ${param.kategori == 'AKSESORIS' ? 'selected' : ''}>Aksesoris</option>
+            <option value="GAUN"      <%= kategori.equals("GAUN") ? "selected" : "" %>>Gaun</option>
+            <option value="JAS"       <%= kategori.equals("JAS") ? "selected" : "" %>>Jas</option>
+            <option value="ADAT"      <%= kategori.equals("ADAT") ? "selected" : "" %>>Pakaian Adat</option>
+            <option value="AKSESORIS" <%= kategori.equals("AKSESORIS") ? "selected" : "" %>>Aksesoris</option>
         </select>
     </label>
 
     <label>Ukuran
-        <select name="ukuran">
+        <select class="form-select" name="ukuran">
             <option value="">Semua</option>
-            <c:forEach var="u" items="S,M,L,XL"><option ${param.ukuran == u ? 'selected' : ''}>${u}</option></c:forEach>
+            <% for (String u : new String[]{"S", "M", "L", "XL"}) { %>
+                <option <%= ukuran.equals(u) ? "selected" : "" %>><%= u %></option>
+            <% } %>
         </select>
     </label>
 
     <label>Harga maks/hari
-        <input name="hargaMaks" type="number" min="0" step="10000" value="<c:out value='${param.hargaMaks}'/>" style="width:130px">
+        <input class="form-control" name="hargaMaks" type="number" min="0" step="10000" value="<%= Tampilan.h(hargaMaks) %>" style="width:130px">
     </label>
 
     <label>Urutkan
-        <select name="urut">
+        <select class="form-select" name="urut">
             <option value="">-</option>
-            <option value="naik"  ${param.urut == 'naik' ? 'selected' : ''}>Harga termurah</option>
-            <option value="turun" ${param.urut == 'turun' ? 'selected' : ''}>Harga termahal</option>
+            <option value="naik"  <%= urut.equals("naik") ? "selected" : "" %>>Harga termurah</option>
+            <option value="turun" <%= urut.equals("turun") ? "selected" : "" %>>Harga termahal</option>
         </select>
     </label>
 
     <%-- Filter "sesuai ukuran saya" hanya untuk Pelanggan yang login (FR-09) --%>
-    <c:if test="${sessionScope.peran == 'Pelanggan'}">
-        <label style="flex-direction:row;align-items:center;gap:6px">
-            <input type="checkbox" name="sesuai" value="true" ${param.sesuai == 'true' ? 'checked' : ''}> Sesuai ukuran saya
+    <% if (pelanggan) { %>
+        <label class="form-check-label d-flex flex-row align-items-center gap-2 mb-2">
+            <input class="form-check-input mt-0" type="checkbox" name="sesuai" value="true" <%= sesuai.equals("true") ? "checked" : "" %>> Sesuai ukuran saya
         </label>
-    </c:if>
+    <% } %>
 
-    <button class="btn" type="submit">Terapkan</button>
+    <button class="btn btn-primary" type="submit">Terapkan</button>
 </form>
 
 <%-- 3. Daftar pakaian: satu kartu per produk --%>
-<div id="hasil" class="grid">
-    <c:forEach var="p" items="${produk}">
-        <a class="item" href="<c:url value='/produk/${p.id}'/>" style="text-decoration:none;color:inherit">
-            <div class="thumb"><img src="<c:url value='/${p.gambar}'/>" alt="<c:out value='${p.nama}'/>"></div>
-            <div class="b">
-                <h3><c:out value="${p.nama}"/></h3>
-                <div class="mut"><c:out value="${p.kategori}"/> &middot; <c:out value="${p.warna}"/></div>
-                <div class="price">Rp<fmt:formatNumber value="${p.hargaDasar}" pattern="#,##0"/><span class="mut"> / hari</span></div>
+<div id="hasil" class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3">
+    <% for (Map<String, Object> p : produk) { %>
+        <div class="col">
+        <a class="item card h-100 text-decoration-none text-reset" href="<%= base %>/produk?id=<%= p.get("id") %>">
+            <div class="thumb"><img src="<%= base %>/<%= Tampilan.h(p.get("gambar")) %>" alt="<%= Tampilan.h(p.get("nama")) %>"></div>
+            <div class="card-body">
+                <h3 class="h6 mb-1"><%= Tampilan.h(p.get("nama")) %></h3>
+                <div class="text-muted small"><%= Tampilan.h(p.get("kategori")) %> &middot; <%= Tampilan.h(p.get("warna")) %></div>
+                <div class="fw-semibold text-primary">Rp<%= Tampilan.rupiah(p.get("hargaDasar")) %><span class="text-muted small"> / hari</span></div>
 
                 <%-- Label ukuran; merah bila stok ukuran itu habis --%>
                 <div style="margin-top:6px">
-                    <c:forEach var="s" items="${p.stok}">
-                        <span class="tag ${s.tersedia > 0 ? '' : 'err'}"><c:out value="${s.ukuran}"/></span>
-                    </c:forEach>
+                    <% for (Map<String, Object> s : Tampilan.daftar(p.get("stok"))) { %>
+                        <span class="badge rounded-pill <%= Tampilan.angka(s.get("tersedia")) > 0 ? "text-bg-light border" : "text-bg-danger" %>"><%= Tampilan.h(s.get("ukuran")) %></span>
+                    <% } %>
                 </div>
             </div>
         </a>
-    </c:forEach>
+        </div>
+    <% } %>
 
-    <c:if test="${empty produk}"><p class="mut">Tidak ada pakaian yang cocok.</p></c:if>
+    <% if (produk.isEmpty()) { %><p class="text-muted small">Tidak ada pakaian yang cocok.</p><% } %>
 </div>
 
 <%-- 4. Penjelasan singkat cara menyewa --%>
-<section class="cara">
-    <h2>Cara menyewa</h2>
-    <ol>
-        <li><b>Pilih pakaian</b><span>Telusuri katalog dan cek ukuran yang cocok dengan profil Anda.</span></li>
-        <li><b>Tentukan tanggal</b><span>Stok dihitung per tanggal, jadi yang tampil tersedia pasti bisa dipesan.</span></li>
-        <li><b>Bayar &amp; ambil</b><span>Admin memverifikasi pembayaran, lalu pakaian siap diserahkan.</span></li>
+<section class="card card-body bg-light mt-5 p-4">
+    <h2 class="h4 mb-3">Cara menyewa</h2>
+    <ol class="row row-cols-1 row-cols-md-3 g-3 list-unstyled mb-0">
+        <li class="col"><b class="d-block">1. Pilih pakaian</b><span class="text-muted">Telusuri katalog dan cek ukuran yang cocok dengan profil Anda.</span></li>
+        <li class="col"><b class="d-block">2. Tentukan tanggal</b><span class="text-muted">Stok dihitung per tanggal, jadi yang tampil tersedia pasti bisa dipesan.</span></li>
+        <li class="col"><b class="d-block">3. Bayar &amp; ambil</b><span class="text-muted">Admin memverifikasi pembayaran, lalu pakaian siap diserahkan.</span></li>
     </ol>
 </section>
 

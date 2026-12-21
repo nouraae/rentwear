@@ -1,11 +1,11 @@
-package rentwear.service;
+package rentwear.model;
 
 /**
  * PJ     : 
  * Rancangan: class ManajerKetersediaan
  *
  * ATRIBUT (sesuai class diagram):
- *   (tanpa atribut khusus; bergantung pada repository/Produk)
+ *   (tanpa atribut khusus; bergantung pada Produk, StokProduk, JadwalSewa; data dibaca lewat JDBC (Koneksi.buka()))
  *
  * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
  *   + hitungSisaStok(produk, ukuran, mulai, selesai): int   -> stok layak sewa - total reservasi yang bentrok
@@ -16,7 +16,7 @@ package rentwear.service;
  * CATATAN:
  *   - Fitur unggulan #1 (FR-06). Dependency: Penyewaan (modul Penyewaan) cukup memanggil cekKetersediaan() dan reservasi() tanpa tahu hitungannya.
  *   - Dependency ke StokProduk dan JadwalSewa.
- *   - Dipakai juga KatalogController untuk menampilkan sisa stok di /produk/{id} dan AdminStokController.
+ *   - Dipakai juga KatalogServlet untuk menampilkan sisa stok di /produk?id=... dan AdminStokServlet.
  */
 public class ManajerKetersediaan {
 

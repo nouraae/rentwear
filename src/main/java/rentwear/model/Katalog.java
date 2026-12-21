@@ -1,11 +1,11 @@
-package rentwear.service;
+package rentwear.model;
 
 /**
  * PJ     : 
  * Rancangan: class Katalog   (aggregation dengan Produk 1 : 0..*)
  *
  * ATRIBUT (sesuai class diagram):
- *   - daftarProduk: List<Produk>   (di Spring boleh diganti ProdukRepository)
+ *   - daftarProduk: List<Produk>   (boleh langsung dibaca dari tabel produk lewat JDBC)
  *
  * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
  *   + tambahProduk(produk: Produk): void
@@ -16,7 +16,7 @@ package rentwear.service;
  *   + filterSesuaiUkuran(u: UkuranPelanggan): List<Produk>   -> pakai PanduanUkuran.cocok() (modul Ukuran)
  *
  * CATATAN:
- *   - FR-04, FR-05. Dipanggil KatalogController (GET / dengan parameter q, kategori, ukuran, hargaMaks, urut, sesuai).
+ *   - FR-04, FR-05. Dipanggil KatalogServlet (GET / dengan parameter q, kategori, ukuran, hargaMaks, urut, sesuai).
  *   - Aggregation: produk tetap ada walau tidak ditampilkan.
  */
 public class Katalog {

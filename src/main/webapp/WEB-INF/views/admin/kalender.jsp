@@ -4,55 +4,60 @@
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@taglib prefix="c" uri="jakarta.tags.core"%>
+<%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
-    HALAMAN ADMIN: STOK & KALENDER (FR-07) di alamat "/admin/kalender/{idProduk}".
-    Data dari AdminStokController: "p" = produk, "jadwal" = reservasi produk ini.
-    Form stok dikirim ke POST /admin/kalender/{id}/stok dengan aksi: tambah | kurangi | rusak.
+    HALAMAN ADMIN: STOK & KALENDER (FR-07) di alamat "/admin/kalender?id=1".
+    Data dari AdminStokServlet: "p" = produk, "jadwal" = reservasi produk ini.
+    Form stok dikirim ke POST /admin/kalender/stok?id=.. dengan aksi: tambah | kurangi | rusak.
 --%>
+<%
+    String base = request.getContextPath();
+    Map<String, Object> p = Tampilan.peta(request.getAttribute("p"));
+    List<Map<String, Object>> jadwal = Tampilan.daftar(request.getAttribute("jadwal"));
+%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="produk"/></jsp:include>
 
-<h1>Stok &amp; Kalender: <c:out value="${p.nama}"/></h1>
+<h1 class="h3 mb-3">Stok &amp; Kalender: <%= Tampilan.h(p.get("nama")) %></h1>
 
 <%-- 1. Stok per ukuran, tiap baris punya form ubah stok --%>
-<div class="card">
-    <h3 style="margin-top:0">Stok per ukuran</h3>
-    <table>
+<div class="card card-body mb-3">
+    <h3 class="h5">Stok per ukuran</h3>
+    <table class="table table-hover align-middle mb-0">
         <tr><th>Ukuran</th><th>Tersedia</th><th>Ubah</th></tr>
 
-        <c:forEach var="s" items="${p.stok}">
+        <% for (Map<String, Object> s : Tampilan.daftar(p.get("stok"))) { %>
             <tr>
-                <td><c:out value="${s.ukuran}"/></td>
-                <td>${s.tersedia}</td>
+                <td><%= Tampilan.h(s.get("ukuran")) %></td>
+                <td><%= s.get("tersedia") %></td>
                 <td>
-                    <form method="post" action="<c:url value='/admin/kalender/${p.id}/stok'/>" class="bar" style="margin:0">
-                        <input type="hidden" name="ukuran" value="<c:out value='${s.ukuran}'/>">
-                        <input type="number" name="jumlah" min="1" value="1" style="width:80px;height:34px">
-                        <select name="aksi" style="height:34px">
+                    <form method="post" action="<%= base %>/admin/kalender/stok?id=<%= p.get("id") %>" class="bar d-flex flex-wrap gap-2 align-items-end mb-3" style="margin:0">
+                        <input type="hidden" name="ukuran" value="<%= Tampilan.h(s.get("ukuran")) %>">
+                        <input class="form-control" type="number" name="jumlah" min="1" value="1" style="width:80px;height:34px">
+                        <select class="form-select" name="aksi" style="height:34px">
                             <option value="tambah">Tambah stok</option>
                             <option value="kurangi">Kurangi stok</option>
                             <option value="rusak">Tandai rusak</option>
                         </select>
-                        <button class="btn sm" type="submit">Terapkan</button>
+                        <button class="btn btn-sm btn-primary" type="submit">Terapkan</button>
                     </form>
                 </td>
             </tr>
-        </c:forEach>
+        <% } %>
     </table>
 </div>
 
 <%-- 2. Kalender pemakaian: kapan produk ini sudah dipesan --%>
-<div class="card">
-    <h3 style="margin-top:0">Kalender pemakaian</h3>
-    <table>
+<div class="card card-body mb-3">
+    <h3 class="h5">Kalender pemakaian</h3>
+    <table class="table table-hover align-middle mb-0">
         <tr><th>Ukuran</th><th>Jumlah</th><th>Mulai</th><th>Selesai</th></tr>
-        <c:forEach var="j" items="${jadwal}">
-            <tr><td>${j.ukuran}</td><td>${j.jumlah}</td><td>${j.mulai}</td><td>${j.selesai}</td></tr>
-        </c:forEach>
+        <% for (Map<String, Object> j : jadwal) { %>
+            <tr><td><%= Tampilan.h(j.get("ukuran")) %></td><td><%= j.get("jumlah") %></td><td><%= j.get("mulai") %></td><td><%= j.get("selesai") %></td></tr>
+        <% } %>
     </table>
-    <c:if test="${empty jadwal}"><p class="mut">Belum ada reservasi.</p></c:if>
+    <% if (jadwal.isEmpty()) { %><p class="text-muted small">Belum ada reservasi.</p><% } %>
 </div>
 
-<a class="btn sec" href="<c:url value='/admin/produk'/>">Kembali</a>
+<a class="btn btn-outline-secondary" href="<%= base %>/admin/produk">Kembali</a>
 
 <jsp:include page="/WEB-INF/views/layout/footer.jsp"/>
