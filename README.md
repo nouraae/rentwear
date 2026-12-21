@@ -9,8 +9,8 @@ backend baru berupa kerangka kosong yang tiap berkasnya berisi komentar tentang 
 | Kebutuhan | Wajib? | Keterangan |
 |---|---|---|
 | **JDK 17** | Wajib | Cek: `java -version` harus 17.x. Unduh Microsoft OpenJDK 17 atau Temurin 17. |
-| **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans.) |
-| **Editor** | Pilih salah satu | **VS Code** (disarankan) atau **NetBeans 17+**. |
+| **Apache Maven 3.9+** | Wajib | Cek: `mvn -version`. (Tidak perlu jika memakai Maven bawaan NetBeans / IntelliJ.) |
+| **Editor** | Pilih salah satu | **VS Code** (disarankan), **NetBeans 17+**, atau IntelliJ IDEA. |
 | Browser (Chrome / Edge) | Wajib | Untuk membuka tampilan. Butuh internet karena font & ikon dari Google Fonts. |
 | **XAMPP (MySQL)** | **Wajib** | Database memakai MySQL lokal. Buka XAMPP Control Panel, klik **Start** pada MySQL (port 3306) sebelum menjalankan aplikasi. |
 | Git | Disarankan | Untuk berbagi kode antar anggota. |
@@ -62,41 +62,17 @@ Catatan:
    Atau buka `RentwearApplication.java`, klik kanan > **Run File**.
 3. Buka http://localhost:8080.
 
-### Melihat halaman yang sudah jadi
+### D. Lewat IntelliJ IDEA
+`File > Open` pilih `pom.xml` > *Open as Project*, lalu jalankan `RentwearApplication`.
+
+### Yang akan terlihat sekarang
 Halaman tampil memakai **data tiruan** (`dev/DataTiruan.java`) supaya tampilan bisa dilihat sebelum backend jadi.
-Setelah aplikasi jalan, buka alamat di bawah (port 8080).
+Untuk melihat halaman yang butuh login, buka:
+- http://localhost:8080/dev/masuk/Pelanggan  (halaman pelanggan)
+- http://localhost:8080/dev/masuk/Admin  (halaman admin)
 
-**Tanpa login**
-
-| Halaman | Alamat |
-|---|---|
-| Katalog (cari, filter, urut) | http://localhost:8080/ |
-| Detail pakaian (pesan, stok, rekomendasi ukuran) | http://localhost:8080/produk/1 (id 1 sampai 4) |
-| Masuk | http://localhost:8080/login |
-| Daftar | http://localhost:8080/daftar |
-
-**Halaman pelanggan**: buka dulu http://localhost:8080/dev/masuk/Pelanggan, lalu:
-
-| Halaman | Alamat |
-|---|---|
-| Riwayat sewa (status, bayar) | http://localhost:8080/riwayat |
-| Ukuran saya | http://localhost:8080/ukuran |
-| Profil | http://localhost:8080/profil |
-| Struk | http://localhost:8080/transaksi/11/struk |
-
-**Halaman admin**: buka dulu http://localhost:8080/dev/masuk/Admin, lalu:
-
-| Halaman | Alamat |
-|---|---|
-| Pesanan (serahkan, kembali) | http://localhost:8080/admin |
-| Kelola pakaian (tambah, ubah, hapus) | http://localhost:8080/admin/produk |
-| Stok & kalender | http://localhost:8080/admin/kalender/1 |
-| Transaksi (verifikasi) | http://localhost:8080/admin/transaksi |
-
-Bila halaman pelanggan/admin mengarah ke login, berarti belum membuka `/dev/masuk/...` (atau sesi habis setelah aplikasi dijalankan ulang).
-Keluar: http://localhost:8080/keluar
-
-Tombol simpan/kirim di form belum bekerja dan menampilkan pesan "Belum diimplementasikan". Kolom kata sandi sudah punya tombol ikon mata.
+Tombol simpan/kirim di form belum bekerja dan menampilkan pesan "Belum diimplementasikan".
+Kolom kata sandi sudah punya tombol ikon mata untuk melihat/menyembunyikan sandi.
 Hapus `DevController` dan `DataTiruan` setelah login dan data asli selesai.
 
 ---------------------------------------------------------------------------
@@ -126,7 +102,7 @@ Lalu ikuti bagian 2 (siapkan MySQL dan jalankan aplikasi).
 ### Alur kerja harian (tiap orang, satu branch per paket)
 1. Ambil kode terbaru: `git checkout main` lalu `git pull origin main`.
 2. Buat branch paketmu (sekali): `git checkout -b paket-1-akun`
-   (contoh nama lain: `paket-2-produk`, `paket-3-ukuran-katalog`, `paket-4-ketersediaan`, `paket-5-penyewaan`, `paket-6-pembayaran`).
+   (contoh nama lain: `paket-2-produk-katalog`, `paket-3-ketersediaan`, `paket-4-ukuran`, `paket-5-penyewaan`, `paket-6-pembayaran`).
 3. Kerjakan, lalu simpan:
    ```
    git add .
@@ -212,59 +188,50 @@ Alur: browser -> `Controller` (@GetMapping/@PostMapping) -> panggil `service/mod
 JSP memakai EL, jadi data tiruan (Map) bisa diganti objek model tanpa mengubah JSP (`${p.nama}` jalan untuk Map maupun getter `getNama()`).
 
 ### Halaman dan route per paket
-Nama penanggung jawab (PJ) sengaja dikosongkan; isi di komentar `PJ:` tiap berkas setelah kelompok sepakat.
 
 | Paket | Controller | Route | JSP |
 |---|---|---|---|
-| 1 Akun | `AuthController` | `/login`, `/daftar`, `/keluar`, `/profil`, `/ukuran` | login, daftar, profil, ukuran |
-| 2 Produk | `AdminProdukController` | `/admin/produk` (+ simpan, hapus) | admin/produk |
-| 3 Ukuran & Katalog | `KatalogController` (route `/`) | `/` | katalog (cari, filter, urut, "sesuai ukuran saya") |
-| 4 Ketersediaan | `KatalogController` (route detail), `AdminStokController` | `/produk/{id}`, `/admin/kalender/{id}` | produk-detail (stok & rekomendasi ukuran), admin/kalender |
+| 1 Akun | `AuthController` | `/login`, `/daftar`, `/keluar`, `/profil` | login, daftar, profil |
+| 2 Produk & Katalog | `KatalogController`, `AdminProdukController` | `/`, `/produk/{id}`, `/admin/produk` (+ simpan, hapus) | katalog (cari, filter, urut), produk-detail, admin/produk |
+| 3 Ketersediaan | `AdminStokController` | `/admin/kalender/{id}` | admin/kalender; bagian stok per ukuran di produk-detail |
+| 4 Ukuran | `UkuranController` | `/ukuran` | ukuran; bagian rekomendasi ukuran di produk-detail; filter "sesuai ukuran saya" di katalog |
 | 5 Penyewaan | `SewaController`, `AdminSewaController` | `/sewa`, `/riwayat`, `/admin` (serahkan, kembali) | riwayat, admin/dashboard |
 | 6 Pembayaran | `PembayaranController`, `AdminTransaksiController` | `/sewa/{id}/bayar`, `/transaksi/{id}/struk`, `/admin/transaksi` | struk, bagian bayar di riwayat, admin/transaksi |
 
+Catatan: route `/ukuran` (FR-08) sengaja dipisah ke `UkuranController` supaya Paket 1 (`AuthController`) dan Paket 4 tidak mengedit berkas yang sama.
+
 Tiap controller berisi komentar `PJ:` dan `TODO:`. Satu JSP boleh disentuh beberapa orang (mis. `riwayat.jsp`
-dipegang Paket 5, tetapi bagian bayarnya milik Paket 6); sepakati sebelum mengubah bagian orang lain.
+dipegang Paket 5, tetapi bagian bayarnya milik Paket 6; `produk-detail.jsp` dipegang Paket 2, tetapi bagian stok milik Paket 3 dan rekomendasi ukuran milik Paket 4); sepakati sebelum mengubah bagian orang lain.
 
 ---------------------------------------------------------------------------
 ## 4. Pembagian 26 class untuk 6 paket
 
+Mengikuti Tabel 3.9 proposal (urutan paket = urutan anggota di laporan).
+
 | Paket | Modul / FR | Class | Pekerjaan tambahan |
 |---|---|---|---|
-| 1 Akun | FR-01, 02, 08 | `Pengguna`, `Pelanggan`, `Admin`, `UkuranPelanggan` (4) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, 4 halaman, method penghubung Pelanggan/Admin |
-| 2 Produk | FR-03, 04 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris` (5) | `ProdukRepository`, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
-| 3 Ukuran & Katalog | FR-05, 09 | `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat`, `Katalog` (5) | `KatalogController` (route `/`), cari/filter/urut, filter "sesuai ukuran saya" |
-| 4 Ketersediaan | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, route `/produk/{id}`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) |
+| 1 Akun | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, method penghubung Pelanggan/Admin |
+| 2 Produk & Katalog | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | `ProdukRepository`, `KatalogController`, `AdminProdukController`, cari/filter/urut, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
+| 3 Ketersediaan | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) |
+| 4 Ukuran | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | halaman `/ukuran`, rekomendasi ukuran, dasar filter "sesuai ukuran saya" (fitur unggulan #2) |
 | 5 Penyewaan | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda |
 | 6 Pembayaran | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa |
 
-
-Perubahan dari pembagian di proposal (Tabel 3.9: 3-6-3-5-4-5):
-- `UkuranPelanggan` pindah ke Paket 1 (composition milik `Pelanggan`, satu halaman dengan profil).
-- `Katalog` pindah ke Paket 3: `filterSesuaiUkuran()` memanggil `PanduanUkuran.cocok()`, jadi ukuran dan katalog dikerjakan satu orang.
-Bila ingin memakai pembagian proposal apa adanya, laporan tidak perlu diubah.
-
 ### Titik temu antar paket (kontrak, proposal 3.4.1)
-- `Penyewaan` (5) memanggil `ManajerKetersediaan.cekKetersediaan()` dan `reservasi()` (4).
+- `Penyewaan` (5) memanggil `ManajerKetersediaan.cekKetersediaan()` dan `reservasi()` (3).
 - `ItemSewa.hitungSubtotal()` (5) memanggil `Produk.hitungHargaSewa()` (2).
-- `Katalog.filterSesuaiUkuran()` (3) memanggil `PanduanUkuran.cocok()` (3, satu paket).
-- `Produk.getPanduanUkuran()` (2) mengembalikan subkelas `PanduanUkuran` (3).
+- `Katalog.filterSesuaiUkuran()` (2) memanggil `PanduanUkuran.cocok()` (4).
+- `Produk.getPanduanUkuran()` (2) mengembalikan subkelas `PanduanUkuran` (4).
 - `Transaksi.verifikasi()` (6) mengubah status `Penyewaan` lewat `StatusSewa` (5).
 - Semua halaman memakai `Pengguna.getPeran()` (1) untuk hak akses.
+
+Paket 2 dan Paket 4 paling bergantung satu sama lain (katalog memakai panduan ukuran): sepakati signature `PanduanUkuran.cocok()` dan `tentukanUkuran()` lebih dulu.
 
 Selama menunggu kelas paket lain selesai, uji kelasmu dengan data tiruan (dummy).
 **Jangan mengubah signature method milik paket lain tanpa persetujuan.**
 
 ---------------------------------------------------------------------------
 ## 5. Cek silang dengan laporan
-
-Fitur yang ada di starter tetapi **tidak ada di laporan** sudah dihapus:
-- Kartu ringkasan di dasbor admin (menunggu verifikasi, terlambat, pendapatan, jumlah produk).
-- Peringatan batas kembali / sisa hari / terlambat di riwayat pelanggan (laporan hanya menyebut pengingat jatuh tempo sebagai saran pengembangan, Bab 4.2).
-- Aksi "Pulihkan" stok (laporan hanya punya `tambahStok()`, `kurangiStok()`, `tandaiRusak()`).
-
-Fitur laporan yang sudah punya halaman: FR-01 s.d. FR-14.
-`admin/produk.jsp` sekarang punya tombol **Ubah** (mengisi form di atas; kolom `id` terisi berarti controller memperbarui, kosong berarti menambah). Controller Paket 2 perlu mengirim atribut `jenis`, `warna`, dan `atribut` (model / jenis jas / asal daerah / jenis aksesoris) pada tiap produk agar form terisi benar.
 
 **Beda signature dari diagram** (sengaja, karena butuh dependensi saat memakai Spring):
 - `Pelanggan.registrasi()` bersifat static dan mengembalikan `Pelanggan` (diagram: boolean).

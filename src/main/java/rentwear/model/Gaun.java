@@ -14,7 +14,7 @@ package rentwear.model;
  *   + getPanduanUkuran(): PanduanUkuran   -> new PanduanUkuranGaun()
  *
  * CATATAN:
- *   - FR-03, FR-04. Ukuran gaun memakai dada, pinggang, pinggul (modul Ukuran & Katalog).
+ *   - FR-03, FR-04. Ukuran gaun memakai dada, pinggang, pinggul (modul Ukuran).
  */
 public class Gaun {
 

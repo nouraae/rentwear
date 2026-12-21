@@ -6,12 +6,12 @@ package rentwear.service;
  *
  * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
  *   registrasi (validasi email unik, sandi >= 6, hash)
- *   login -> buat token, simpan sesi (header X-Auth-Token dipakai frontend)
- *   logout, penggunaDari(token)
- *   ubahProfil, perbaruiUkuran
+ *   login -> cocokkan kredensial, isi HttpSession (peran, nama)
+ *   logout -> session.invalidate()
+ *   ubahProfil, perbaruiUkuran (dipanggil UkuranController, Paket 4)
  *
  * CATATAN:
- *   - Frontend memanggil POST /api/auth/registrasi, /auth/login, /auth/logout, GET/PUT /api/profil, PUT /api/profil/ukuran.
+ *   - Dipanggil AuthController: POST /daftar, POST /login, GET /keluar, POST /profil.
  */
 public class AuthService {
 

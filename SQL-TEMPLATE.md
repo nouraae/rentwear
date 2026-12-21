@@ -7,16 +7,16 @@ Hanya **acuan**. Tabel sebenarnya dibuat otomatis oleh Hibernate (`ddl-auto=upda
 | Paket | Tabel | Isi |
 |---|---|---|
 | 1 Akun | `pengguna` | Pelanggan dan Admin (satu tabel, dibedakan kolom `peran`) |
-| 1 Akun | `ukuran_pelanggan` | ukuran badan (FR-08) |
-| 2 Produk | `produk` | Gaun, Jas, PakaianAdat, Aksesoris (satu tabel, kolom `jenis`) |
-| 4 Ketersediaan | `stok_produk` | stok per ukuran |
-| 4 Ketersediaan | `jadwal_sewa` | tanggal produk sedang dipesan |
+| 2 Produk & Katalog | `produk` | Gaun, Jas, PakaianAdat, Aksesoris (satu tabel, kolom `jenis`) |
+| 3 Ketersediaan | `stok_produk` | stok per ukuran |
+| 3 Ketersediaan | `jadwal_sewa` | tanggal produk sedang dipesan |
+| 4 Ukuran | `ukuran_pelanggan` | ukuran badan (FR-08) |
 | 5 Penyewaan | `penyewaan` | pesanan + status sewa |
 | 5 Penyewaan | `item_sewa` | produk yang dipesan |
 | 5 Penyewaan | `data_pengembalian` | pengembalian, denda, kerusakan |
 | 6 Pembayaran | `transaksi` | pembayaran + status bayar |
 
-Paket 3 tidak punya tabel (`PanduanUkuran` dan `Katalog` hanya logika).
+`PanduanUkuran` dan `Katalog` tidak punya tabel (hanya logika).
 Dompet digital dan transfer bank disatukan di `transaksi` (kolom `metode`), tanpa tabel `pembayaran` terpisah.
 
 ## Skema
@@ -33,9 +33,11 @@ CREATE TABLE pengguna (
   email       VARCHAR(100) NOT NULL UNIQUE,
   kata_sandi  VARCHAR(100) NOT NULL,        -- hash BCrypt, bukan sandi asli
   no_telepon  VARCHAR(20),
-  alamat      VARCHAR(255)                  -- hanya Pelanggan
+  alamat      VARCHAR(255),                 -- hanya Pelanggan
+  level_admin VARCHAR(20)                   -- hanya Admin (atribut levelAdmin)
 );
 
+-- PAKET 4: UKURAN (diletakkan di sini karena butuh tabel pengguna)
 CREATE TABLE ukuran_pelanggan (
   id_ukuran        INT AUTO_INCREMENT PRIMARY KEY,
   id_pelanggan     INT NOT NULL UNIQUE,
@@ -46,7 +48,7 @@ CREATE TABLE ukuran_pelanggan (
   FOREIGN KEY (id_pelanggan) REFERENCES pengguna(id_pengguna) ON DELETE CASCADE
 );
 
--- PAKET 2: PRODUK
+-- PAKET 2: PRODUK & KATALOG
 CREATE TABLE produk (
   id_produk   INT AUTO_INCREMENT PRIMARY KEY,
   jenis       VARCHAR(20)   NOT NULL,       -- Gaun / Jas / PakaianAdat / Aksesoris
@@ -60,7 +62,7 @@ CREATE TABLE produk (
   biaya_pembersihan DECIMAL(12,2)           -- hanya Jas
 );
 
--- PAKET 4: KETERSEDIAAN
+-- PAKET 3: KETERSEDIAAN
 CREATE TABLE stok_produk (
   id_stok      INT AUTO_INCREMENT PRIMARY KEY,
   id_produk    INT NOT NULL,
@@ -92,7 +94,7 @@ CREATE TABLE item_sewa (
   FOREIGN KEY (id_produk) REFERENCES produk(id_produk)
 );
 
--- PAKET 4 (dibuat setelah penyewaan): produk-ukuran apa dipesan pada tanggal berapa
+-- PAKET 3 (dibuat setelah penyewaan): produk-ukuran apa dipesan pada tanggal berapa
 CREATE TABLE jadwal_sewa (
   id_jadwal   INT AUTO_INCREMENT PRIMARY KEY,
   id_produk   INT NOT NULL,

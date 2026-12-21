@@ -15,7 +15,7 @@ package rentwear.model;
  *   + getMetodeBayar(): String   -> "Transfer Bank"
  *
  * CATATAN:
- *   - Halaman: form unggah bukti transfer di #/riwayat.
+ *   - Halaman: form unggah bukti transfer di /riwayat.
  */
 public class TransferBank {
 

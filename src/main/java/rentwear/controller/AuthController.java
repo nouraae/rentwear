@@ -1,20 +1,15 @@
 package rentwear.controller;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.stereotype.Controller;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import jakarta.servlet.http.HttpSession;
-import rentwear.dev.DataTiruan;
 
 /**
- * PJ: - (FR-01, FR-02, FR-08)
- * Halaman: login.jsp, daftar.jsp, profil.jsp, ukuran.jsp
- * TODO: panggil AuthService (registrasi, login, ubahProfil) dan UkuranPelanggan.perbarui().
+ * PJ: - (FR-01, FR-02)
+ * Halaman: login.jsp, daftar.jsp, profil.jsp (halaman ukuran ada di UkuranController, Paket 4)
+ * TODO: panggil AuthService (registrasi, login, ubahProfil).
  * TODO: setelah login sukses simpan session.setAttribute("peran", pengguna.getPeran()) dan "nama".
  */
 @Controller
@@ -58,19 +53,5 @@ public class AuthController {
         // TODO: Pengguna.ubahProfil(nama, noTelepon)
         ra.addFlashAttribute("galat", "Belum diimplementasikan: kerjakan method ini.");
         return "redirect:/profil";
-    }
-
-    @GetMapping("/ukuran")
-    public String ukuran(HttpSession session) {
-        if (!Akses.cek(session, "Pelanggan")) return "redirect:/login";
-        return "ukuran";
-    }
-
-    @PostMapping("/ukuran")
-    public String simpanUkuran(@RequestParam double tinggi, @RequestParam double dada, @RequestParam double pinggang,
-                               @RequestParam double pinggul, RedirectAttributes ra) {
-        // TODO: UkuranPelanggan.perbarui(...) (memanggil validasi() private).
-        ra.addFlashAttribute("galat", "Belum diimplementasikan: kerjakan method ini.");
-        return "redirect:/ukuran";
     }
 }

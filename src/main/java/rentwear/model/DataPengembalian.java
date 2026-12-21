@@ -32,7 +32,7 @@ package rentwear.model;
  * CATATAN:
  *   - FR-14. Relasi: Penyewaan 1--0..1; Admin 1--0..* (association).
  *   - Saat dicatat: lepaskan jadwal (ManajerKetersediaan) dan ubah status sewa ke DIKEMBALIKAN.
- *   - Return Tracking (slide): pelanggan melihat batas kembali & keterlambatan di #/riwayat.
+ *   - Admin mencatat lewat halaman /admin (form "Catat kembali"). Pengingat jatuh tempo untuk pelanggan tidak ada di laporan (saran pengembangan, Bab 4.2).
  */
 public class DataPengembalian {
 

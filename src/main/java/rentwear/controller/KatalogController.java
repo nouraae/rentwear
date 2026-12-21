@@ -1,23 +1,19 @@
 package rentwear.controller;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
-import jakarta.servlet.http.HttpSession;
 import rentwear.dev.DataTiruan;
 
 /**
- * PJ: - (Katalog FR-05 = modul Ukuran & Katalog; detail produk FR-04/FR-06 = modul Ketersediaan)
+ * FR-09: isi atribut "rekomendasi" (label ukuran pelanggan) bila pelanggan login dan sudah punya ukuran; "peringatan" datang dari SewaController (flash).
+ * PJ: - (modul Produk & Katalog: FR-04, FR-05; bagian stok di detail = modul Ketersediaan; rekomendasi ukuran = modul Ukuran)
  * Halaman: katalog.jsp, produk-detail.jsp
  * TODO katalog: Katalog.cariProduk / filterProduk / urutkanHarga; bila sesuai=true panggil
- *      Katalog.filterSesuaiUkuran(ukuran pelanggan) (PanduanUkuran, modul Ukuran & Katalog).
+ *      Katalog.filterSesuaiUkuran(ukuran pelanggan) (PanduanUkuran, modul Ukuran).
  * TODO detail: ambil produk asli; tampilkan stok sisa per ukuran dari ManajerKetersediaan.hitungSisaStok();
- *      rekomendasi ukuran dari produk.getPanduanUkuran().tentukanUkuran() (modul Ukuran & Katalog); spesifikasi dari Produk.ambilDetail() (modul Produk).
+ *      rekomendasi ukuran dari produk.getPanduanUkuran().tentukanUkuran() (modul Ukuran); spesifikasi dari Produk.ambilDetail() (modul Produk).
  */
 @Controller
 public class KatalogController {

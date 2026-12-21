@@ -18,7 +18,7 @@ package rentwear.model;
  * CATATAN:
  *   - OOP: Encapsulation (validasi private, hanya dipanggil dari perbarui()).
  *   - Composition dengan Pelanggan (mis. @Embedded atau @OneToOne cascade ALL).
- *   - FR-08. Halaman: #/ukuran (form profil ukuran). Dipakai modul Ukuran & Katalog lewat PanduanUkuran.
+ *   - FR-08. Halaman: /ukuran (form profil ukuran). Dipakai modul Ukuran lewat PanduanUkuran.
  */
 public class UkuranPelanggan {
 

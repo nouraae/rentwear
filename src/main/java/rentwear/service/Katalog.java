@@ -13,10 +13,10 @@ package rentwear.service;
  *   + cariProduk(kataKunci: String): List<Produk>   -> cari di nama / kategori / warna
  *   + filterProduk(kategori: String, ukuran: String, hargaMaks: double): List<Produk>
  *   + urutkanHarga(naik: boolean): List<Produk>
- *   + filterSesuaiUkuran(u: UkuranPelanggan): List<Produk>   -> pakai PanduanUkuran.cocok() (modul Ukuran & Katalog)
+ *   + filterSesuaiUkuran(u: UkuranPelanggan): List<Produk>   -> pakai PanduanUkuran.cocok() (modul Ukuran)
  *
  * CATATAN:
- *   - FR-04, FR-05. Dipanggil KatalogController (GET /api/produk?q=&kategori=&ukuran=&hargaMaks=&urut=&sesuaiUkuran=).
+ *   - FR-04, FR-05. Dipanggil KatalogController (GET / dengan parameter q, kategori, ukuran, hargaMaks, urut, sesuai).
  *   - Aggregation: produk tetap ada walau tidak ditampilkan.
  */
 public class Katalog {

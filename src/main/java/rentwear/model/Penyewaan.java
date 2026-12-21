@@ -21,7 +21,7 @@ package rentwear.model;
  * CATATAN:
  *   - OOP: Encapsulation (status), Polymorphism (lewat ItemSewa), Composition.
  *   - Dependency ke ManajerKetersediaan (modul Ketersediaan). Relasi: Pelanggan 1--0..* Penyewaan; Penyewaan 1--0..1 Transaksi; Penyewaan 1--0..1 DataPengembalian.
- *   - FR-10, FR-11. Halaman: #/produk/{id} (pesan), #/riwayat.
+ *   - FR-10, FR-11. Halaman: /produk/{id} (pesan), /riwayat.
  */
 public class Penyewaan {
 

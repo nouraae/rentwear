@@ -39,9 +39,27 @@
 
             <form method="post" action="<c:url value='/sewa'/>">
                 <input type="hidden" name="produkId" value="${p.id}">
+                <input type="hidden" name="lanjut" value="${not empty peringatan}">
 
                 <%-- Pilih ukuran. Ukuran yang stoknya habis dinonaktifkan. --%>
-                <b>Ukuran</b> <span class="mut">(rekomendasi ukuran Anda akan muncul di sini)</span>
+                <b>Ukuran</b>
+
+                <%-- FR-09: rekomendasi dari PanduanUkuran.tentukanUkuran(), contoh "Ukuran Anda untuk gaun ini: M".
+                     Controller mengisi "rekomendasi" hanya bila pelanggan login, sudah mengisi ukuran, dan produk bukan aksesoris. --%>
+                <c:if test="${not empty rekomendasi}">
+                    <div class="alert ok">Ukuran Anda untuk <c:out value="${p.kategori}"/> ini: <b><c:out value="${rekomendasi}"/></b></div>
+                </c:if>
+                <c:if test="${empty rekomendasi}">
+                    <span class="mut">(isi <a href="<c:url value='/ukuran'/>">ukuran badan</a> untuk melihat rekomendasi)</span>
+                </c:if>
+
+                <%-- FR-09: peringatan bila ukuran yang dipilih tidak cocok. Pelanggan tetap boleh memesan (pilihan akhir ada di pelanggan).
+                     Alur: pelanggan menekan "Pesan sekarang" -> SewaController membandingkan ukuran (PanduanUkuran.bandingkanUkuran())
+                     -> bila tidak cocok, kembali ke halaman ini dengan "peringatan" dan tombol berubah jadi "Tetap pesan"
+                     (mengirim lanjut=true), sehingga pilihan akhir tetap di pelanggan. --%>
+                <c:if test="${not empty peringatan}">
+                    <div class="alert warn"><c:out value="${peringatan}"/></div>
+                </c:if>
                 <div class="sizes">
                     <c:forEach var="s" items="${p.stok}">
                         <label class="sz ${s.tersedia > 0 ? '' : 'off'}" style="flex-direction:column">
@@ -62,7 +80,7 @@
                 <%-- Hanya Pelanggan yang boleh memesan --%>
                 <c:choose>
                     <c:when test="${sessionScope.peran == 'Pelanggan'}">
-                        <button class="btn" type="submit">Pesan sekarang</button>
+                        <button class="btn" type="submit">${not empty peringatan ? 'Tetap pesan' : 'Pesan sekarang'}</button>
                     </c:when>
                     <c:otherwise>
                         <a class="btn" href="<c:url value='/login'/>">Masuk untuk memesan</a>

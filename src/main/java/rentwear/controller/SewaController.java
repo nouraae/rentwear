@@ -1,8 +1,5 @@
 package rentwear.controller;
 
-import java.util.List;
-import java.util.Map;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -22,9 +19,12 @@ public class SewaController {
 
     @PostMapping("/sewa")
     public String pesan(@RequestParam long produkId, @RequestParam(required = false) String ukuran, @RequestParam int jumlah,
-                        @RequestParam String mulai, @RequestParam String selesai, HttpSession session, RedirectAttributes ra) {
+                        @RequestParam String mulai, @RequestParam String selesai, @RequestParam(required = false) boolean lanjut,
+                        HttpSession session, RedirectAttributes ra) {
         if (!Akses.cek(session, "Pelanggan")) return "redirect:/login";
         // TODO: buat Penyewaan, tambahItem, simpan, reservasi jadwal.
+        // FR-09: bila ukuran tidak cocok (PanduanUkuran.bandingkanUkuran()) dan lanjut == false, kembali ke detail dengan flash "peringatan";
+        //        bila lanjut == true tetap diproses (pilihan akhir di pelanggan).
         ra.addFlashAttribute("galat", "Belum diimplementasikan: kerjakan method ini.");
         return "redirect:/produk/" + produkId;
     }

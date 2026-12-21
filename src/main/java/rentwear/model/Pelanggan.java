@@ -20,7 +20,7 @@ package rentwear.model;
  * CATATAN:
  *   - Method di sini hanya PENGHUBUNG: pekerjaan sebenarnya diteruskan ke kelas milik anggota lain (Katalog, Penyewaan, Transaksi).
  *   - Relasi: 1 Pelanggan -- 0..* Penyewaan (association).
- *   - Halaman terkait: #/daftar, #/masuk, #/profil.
+ *   - Halaman terkait: /daftar, /login, /profil.
  */
 public class Pelanggan {
 
