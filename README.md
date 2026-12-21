@@ -208,14 +208,14 @@ dipegang Paket 5, tetapi bagian bayarnya milik Paket 6; `produk-detail.jsp` dipe
 
 Mengikuti Tabel 3.9 proposal (urutan paket = urutan anggota di laporan).
 
-| Paket | Modul / FR | Class | Pekerjaan tambahan |
-|---|---|---|---|
-| 1 Akun | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, method penghubung Pelanggan/Admin |
-| 2 Produk & Katalog | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | `ProdukRepository`, `KatalogController`, `AdminProdukController`, cari/filter/urut, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
-| 3 Ketersediaan | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) |
-| 4 Ukuran | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | halaman `/ukuran`, rekomendasi ukuran, dasar filter "sesuai ukuran saya" (fitur unggulan #2) |
-| 5 Penyewaan | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda |
-| 6 Pembayaran | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa |
+| Paket | PJ | Modul / FR | Class | Pekerjaan tambahan |
+|---|---|---|---|---|
+| 1 Akun | Nur Afni | FR-01, 02 | `Pengguna`, `Pelanggan`, `Admin` (3) | `AuthService`, `AuthController`, `PenggunaRepository`, hash sandi, session, method penghubung Pelanggan/Admin |
+| 2 Produk & Katalog | Milla | FR-03, 04, 05 | `Produk`, `Gaun`, `Jas`, `PakaianAdat`, `Aksesoris`, `Katalog` (6) | `ProdukRepository`, `KatalogController`, `AdminProdukController`, cari/filter/urut, CRUD admin (pilih subkelas per jenis), polymorphism tarif |
+| 3 Ketersediaan | Mutiara | FR-06, 07 | `StokProduk`, `JadwalSewa`, `ManajerKetersediaan` (3) | `AdminStokController`, kalender, logika tumpang tindih tanggal (fitur unggulan #1) |
+| 4 Ukuran | Naura | FR-08, 09 | `UkuranPelanggan`, `PanduanUkuran`, `PanduanUkuranGaun`, `PanduanUkuranJas`, `PanduanUkuranAdat` (5) | halaman `/ukuran`, rekomendasi ukuran, dasar filter "sesuai ukuran saya" (fitur unggulan #2) |
+| 5 Penyewaan | Neila | FR-10, 11, 14 | `Penyewaan`, `ItemSewa`, `StatusSewa`, `DataPengembalian` (4) | `SewaService`, 2 controller, `PenyewaanRepository`, urutan status, denda |
+| 6 Pembayaran | Tiara | FR-12, 13 | `Transaksi`, `StatusBayar`, `Pembayaran`, `DompetDigital`, `TransferBank` (5) | `TransaksiRepository`, 2 controller, struk, verifikasi mengubah status sewa |
 
 ### Titik temu antar paket (kontrak, proposal 3.4.1)
 - `Penyewaan` (5) memanggil `ManajerKetersediaan.cekKetersediaan()` dan `reservasi()` (3).
