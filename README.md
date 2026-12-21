@@ -213,6 +213,7 @@ Catatan:
 - `Communications link failure`: MySQL di XAMPP belum Start.
 - `Port 8080 was already in use`: ada program lain di port 8080; hentikan, atau pakai port lain (lihat catatan cara A).
 - Tombol Run tidak muncul: tunggu proyek selesai dimuat, atau `Ctrl + Shift + P` > **Java: Clean Java Language Server Workspace** > Restart.
+- `Could not find or load main class rentwear.Server` / `ClassNotFoundException: rentwear.Server`: folder `target` belum ada (baru dihapus atau baru clone). Jalankan `mvn compile` sekali di terminal, lalu Run lagi. Bila masih gagal: `Ctrl + Shift + P` > **Java: Clean Java Language Server Workspace** > Restart and delete.
 - `ClassNotFoundException` atau halaman 404 padahal aplikasi sudah jalan: jalankan lewat terminal dengan `mvn` (cara A).
 - Setelah mengubah file Java, hentikan lalu Run lagi. Mengubah file `.jsp` cukup refresh browser (`Ctrl + F5`).
 
