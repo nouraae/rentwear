@@ -5,7 +5,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="rentwear.config.Tampilan"%>
-<%-- HALAMAN PROFIL (FR-02, ubah profil). Form dikirim ke POST /profil (AuthServlet). --%>
+<%-- HALAMAN PROFIL (FR-02, ubah profil). Form dikirim ke POST /profil (AuthController). --%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="profil"/></jsp:include>
 
 <div class="card card-body" style="max-width:420px;margin:0 auto">

@@ -2,49 +2,45 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.2.0</version>
+		<relativePath/>
+	</parent>
 	<groupId>rentwear</groupId>
 	<artifactId>rentwear</artifactId>
 	<version>1.0</version>
-	<!-- war = proyek web (Servlet + JSP), sama seperti TP13/TP15 -->
+	<!-- JSP hanya berjalan bila packaging = war -->
 	<packaging>war</packaging>
-	<!-- nama .war = alamat aplikasi di Tomcat: http://localhost:8080/rentwear/ -->
 	<name>rentwear</name>
-	<description>RentWear: Sistem Informasi Penyewaan Pakaian dan Fashion (Servlet + JSP + JDBC)</description>
+	<description>RentWear: Sistem Informasi Penyewaan Pakaian dan Fashion (Spring Boot + JSP + JDBC)</description>
 
 	<properties>
-		<maven.compiler.source>17</maven.compiler.source>
-		<maven.compiler.target>17</maven.compiler.target>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<tomcat.version>9.0.83</tomcat.version>
+		<java.version>17</java.version>
 	</properties>
 
 	<dependencies>
-		<!-- Tomcat 9 tertanam: supaya aplikasi bisa dijalankan lewat class Server (tanpa memasang Tomcat).
-		     Tidak ikut ke .war (provided). Harus paling atas, supaya class Tomcat dipakai lebih dulu daripada javaee-web-api. -->
+		<!-- Spring MVC + Tomcat tertanam -->
 		<dependency>
-			<groupId>org.apache.tomcat.embed</groupId>
-			<artifactId>tomcat-embed-core</artifactId>
-			<version>${tomcat.version}</version>
-			<scope>provided</scope>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-web</artifactId>
 		</dependency>
+		<!-- Mesin JSP (halaman memakai scriptlet, tanpa JSTL) -->
 		<dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
 			<artifactId>tomcat-embed-jasper</artifactId>
-			<version>${tomcat.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-tomcat</artifactId>
 			<scope>provided</scope>
 		</dependency>
-		<!-- Servlet API 3.1 = Java EE 7 (paket javax.servlet), sama seperti modul -->
+		<!-- Driver JDBC MySQL 8 (com.mysql.cj.jdbc.Driver); koneksi lewat config/Koneksi.java -->
 		<dependency>
-			<groupId>javax</groupId>
-			<artifactId>javaee-web-api</artifactId>
-			<version>7.0</version>
-			<scope>provided</scope>
-		</dependency>
-		<!-- Driver JDBC MySQL 5.x (com.mysql.jdbc.Driver), sama seperti modul -->
-		<dependency>
-			<groupId>mysql</groupId>
-			<artifactId>mysql-connector-java</artifactId>
-			<version>5.1.49</version>
+			<groupId>com.mysql</groupId>
+			<artifactId>mysql-connector-j</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 		<!-- BCrypt untuk hash kata sandi -->
 		<dependency>
@@ -52,21 +48,21 @@
 			<artifactId>jbcrypt</artifactId>
 			<version>0.4</version>
 		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 
 	<build>
 		<finalName>rentwear</finalName>
-		<!-- cukup ketik: mvn   (sama dengan mvn compile exec:java) -->
-		<defaultGoal>compile exec:java</defaultGoal>
+		<!-- cukup ketik: mvn   (sama dengan mvn spring-boot:run) -->
+		<defaultGoal>spring-boot:run</defaultGoal>
 		<plugins>
 			<plugin>
-				<groupId>org.codehaus.mojo</groupId>
-				<artifactId>exec-maven-plugin</artifactId>
-				<version>3.1.0</version>
-				<configuration>
-					<mainClass>rentwear.Server</mainClass>
-					<classpathScope>compile</classpathScope>
-				</configuration>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 		</plugins>
 	</build>

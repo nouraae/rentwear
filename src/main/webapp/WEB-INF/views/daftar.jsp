@@ -5,7 +5,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="rentwear.config.Tampilan"%>
-<%-- HALAMAN DAFTAR (FR-01). Form dikirim ke POST /daftar (AuthServlet). Sandi minimal 6 karakter. --%>
+<%-- HALAMAN DAFTAR (FR-01). Form dikirim ke POST /daftar (AuthController). Sandi minimal 6 karakter. --%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="daftar"/></jsp:include>
 
 <div class="card card-body" style="max-width:420px;margin:0 auto">

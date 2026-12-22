@@ -16,7 +16,7 @@ package rentwear.model;
  * CATATAN:
  *   - Fitur unggulan #1 (FR-06). Dependency: Penyewaan (modul Penyewaan) cukup memanggil cekKetersediaan() dan reservasi() tanpa tahu hitungannya.
  *   - Dependency ke StokProduk dan JadwalSewa.
- *   - Dipakai juga KatalogServlet untuk menampilkan sisa stok di /produk?id=... dan AdminStokServlet.
+ *   - Dipakai juga KatalogController untuk menampilkan sisa stok di /produk?id=... dan AdminController.
  */
 public class ManajerKetersediaan {
 

@@ -5,7 +5,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="rentwear.config.Tampilan"%>
-<%-- HALAMAN UKURAN SAYA (FR-08). Form dikirim ke POST /ukuran (AuthServlet). Tabel di bawah = acuan ukuran (Tabel 2.2 proposal). --%>
+<%-- HALAMAN UKURAN SAYA (FR-08). Form dikirim ke POST /ukuran (AuthController). Tabel di bawah = acuan ukuran (Tabel 2.2 proposal). --%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="ukuran"/></jsp:include>
 
 <div class="card card-body" style="max-width:520px;margin:0 auto">

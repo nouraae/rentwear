@@ -5,7 +5,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="rentwear.config.Tampilan"%>
-<%-- HALAMAN MASUK (FR-02). Form dikirim ke POST /login (AuthServlet). --%>
+<%-- HALAMAN MASUK (FR-02). Form dikirim ke POST /login (AuthController). --%>
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="login"/></jsp:include>
 
 <div class="card card-body" style="max-width:420px;margin:0 auto">
@@ -19,7 +19,7 @@
 
     <p class="text-muted small">Belum punya akun? <a href="<%= request.getContextPath() %>/daftar">Daftar</a></p>
 
-    <%-- SEMENTARA: pintasan login tiruan. Hapus bersama DevServlet setelah login asli jadi. --%>
+    <%-- SEMENTARA: pintasan login tiruan. Hapus bersama DevController setelah login asli jadi. --%>
     <p class="text-muted small">
         Sementara backend belum jadi, lihat tampilan lewat
         <a href="<%= request.getContextPath() %>/dev/masuk?peran=Pelanggan">masuk sebagai Pelanggan</a> atau

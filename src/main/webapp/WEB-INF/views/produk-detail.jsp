@@ -7,8 +7,8 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN DETAIL PAKAIAN (FR-04, FR-06, FR-10) di alamat "/produk?id=1".
-    Data dari KatalogServlet: "p" = produk (nama, kategori, warna, hargaDasar, gambar, stok, spesifikasi).
-    Form pesan dikirim ke POST /sewa (SewaServlet).
+    Data dari KatalogController: "p" = produk (nama, kategori, warna, hargaDasar, gambar, stok, spesifikasi).
+    Form pesan dikirim ke POST /sewa (SewaController).
 --%>
 <%
     String base = request.getContextPath();
@@ -52,7 +52,7 @@
                 <b>Ukuran</b>
 
                 <%-- FR-09: rekomendasi dari PanduanUkuran.tentukanUkuran(), contoh "Ukuran Anda untuk gaun ini: M".
-                     Servlet mengisi "rekomendasi" hanya bila pelanggan login, sudah mengisi ukuran, dan produk bukan aksesoris. --%>
+                     Controller mengisi "rekomendasi" hanya bila pelanggan login, sudah mengisi ukuran, dan produk bukan aksesoris. --%>
                 <% if (rekomendasi != null) { %>
                     <div class="alert alert-success">Ukuran Anda untuk <%= Tampilan.h(p.get("kategori")) %> ini: <b><%= Tampilan.h(rekomendasi) %></b></div>
                 <% } else { %>
@@ -60,7 +60,7 @@
                 <% } %>
 
                 <%-- FR-09: peringatan bila ukuran yang dipilih tidak cocok. Pelanggan tetap boleh memesan (pilihan akhir ada di pelanggan).
-                     Alur: pelanggan menekan "Pesan sekarang" -> SewaServlet membandingkan ukuran (PanduanUkuran.bandingkanUkuran())
+                     Alur: pelanggan menekan "Pesan sekarang" -> SewaController membandingkan ukuran (PanduanUkuran.bandingkanUkuran())
                      -> bila tidak cocok, kembali ke halaman ini dengan "peringatan" dan tombol berubah jadi "Tetap pesan"
                      (mengirim lanjut=true), sehingga pilihan akhir tetap di pelanggan. --%>
                 <% if (peringatan != null) { %>

@@ -7,7 +7,7 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN ADMIN: PESANAN MASUK (FR-14) di alamat "/admin".
-    Data dari AdminSewaServlet: "daftar" = semua pesanan.
+    Data dari AdminController: "daftar" = semua pesanan.
     Aksi: "Serahkan" (status DIPESAN -> SEDANG_DISEWA) dan "Catat kembali" (SEDANG_DISEWA -> DIKEMBALIKAN).
 --%>
 <%

@@ -7,7 +7,7 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN KATALOG (FR-05) di alamat "/".
-    Data dari KatalogServlet: "produk" = daftar pakaian (sudah difilter).
+    Data dari KatalogController: "produk" = daftar pakaian (sudah difilter).
     Filter dikirim lewat GET, nilainya dibaca lagi lewat request.getParameter agar pilihan tetap terlihat.
 --%>
 <%

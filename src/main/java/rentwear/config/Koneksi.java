@@ -38,8 +38,8 @@ public final class Koneksi {
     /** Membuka koneksi baru. Tutup lewat try-with-resources. */
     public static Connection buka() throws SQLException {
         try {
-            // driver MySQL 5.x, sama seperti modul (class JDBC)
-            Class.forName("com.mysql.jdbc.Driver");
+            // driver MySQL 8 (Connector/J)
+            Class.forName("com.mysql.cj.jdbc.Driver");
         } catch (ClassNotFoundException e) {
             throw new SQLException("Driver MySQL tidak ditemukan", e);
         }

@@ -16,7 +16,7 @@ package rentwear.model;
  *   + filterSesuaiUkuran(u: UkuranPelanggan): List<Produk>   -> pakai PanduanUkuran.cocok() (modul Ukuran)
  *
  * CATATAN:
- *   - FR-04, FR-05. Dipanggil KatalogServlet (GET / dengan parameter q, kategori, ukuran, hargaMaks, urut, sesuai).
+ *   - FR-04, FR-05. Dipanggil KatalogController (GET / dengan parameter q, kategori, ukuran, hargaMaks, urut, sesuai).
  *   - Aggregation: produk tetap ada walau tidak ditampilkan.
  */
 public class Katalog {

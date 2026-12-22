@@ -1,23 +1,18 @@
 package rentwear.controller;
 
-import java.io.IOException;
-
-import javax.servlet.ServletException;
-import javax.servlet.http.HttpServlet;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import rentwear.exception.BisnisException;
 
 /**
- * Pembantu untuk semua servlet (sudah jadi, jangan diubah tanpa kabar ke kelompok).
+ * Pembantu untuk semua controller (sudah jadi, jangan diubah tanpa kabar ke kelompok).
  *   cek(req, "Admin")          -> true bila yang login berperan Admin (atribut session "peran")
- *   tampil(req, resp, "login") -> membuka /WEB-INF/views/login.jsp
- *   alihkan(req, resp, "/x")   -> redirect ke alamat /x (setelah POST)
+ *   return tampil(req, "login")-> membuka /WEB-INF/views/login.jsp
+ *   return alihkan("/x")       -> redirect ke alamat /x (setelah POST)
  *   pesan / galat / peringatan -> pesan sekali tampil, dibaca JSP lewat request.getAttribute("pesan") / "galat" / "peringatan"
  *   id(req)                    -> parameter ?id= sebagai angka
  */
-public abstract class BaseServlet extends HttpServlet {
+public abstract class BaseController {
     /** Pesan yang dikirim lewat session supaya selamat dari redirect, lalu dihapus setelah tampil. */
     private static final String[] PESAN = { "pesan", "galat", "peringatan" };
 
@@ -37,7 +32,8 @@ public abstract class BaseServlet extends HttpServlet {
         galat(req, "Belum diimplementasikan: kerjakan method ini.");
     }
 
-    protected static void tampil(HttpServletRequest req, HttpServletResponse resp, String halaman) throws ServletException, IOException {
+    /** Memindahkan pesan dari session ke request, lalu mengembalikan nama JSP (tanpa .jsp) untuk dibuka. */
+    protected static String tampil(HttpServletRequest req, String halaman) {
         HttpSession s = req.getSession(false);
         if (s != null) {
             for (String k : PESAN) {
@@ -48,11 +44,12 @@ public abstract class BaseServlet extends HttpServlet {
                 }
             }
         }
-        req.getRequestDispatcher("/WEB-INF/views/" + halaman + ".jsp").forward(req, resp);
+        return halaman;
     }
 
-    protected static void alihkan(HttpServletRequest req, HttpServletResponse resp, String alamat) throws IOException {
-        resp.sendRedirect(req.getContextPath() + alamat);
+    /** Redirect ke alamat di dalam aplikasi, mis. alihkan("/login"). */
+    protected static String alihkan(String alamat) {
+        return "redirect:" + alamat;
     }
 
     protected static int id(HttpServletRequest req) {

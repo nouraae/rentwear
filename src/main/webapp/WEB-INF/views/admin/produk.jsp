@@ -7,7 +7,7 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN ADMIN: KELOLA PAKAIAN (FR-03) di alamat "/admin/produk".
-    Data dari AdminProdukServlet: "produk" = semua pakaian.
+    Data dari AdminController: "produk" = semua pakaian.
     Satu form dipakai untuk TAMBAH dan UBAH:
         - kolom tersembunyi "id" kosong  -> servlet menambah produk baru
         - kolom "id" terisi (klik Ubah)  -> servlet memperbarui produk itu

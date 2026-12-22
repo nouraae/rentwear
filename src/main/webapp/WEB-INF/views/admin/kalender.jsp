@@ -7,7 +7,7 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN ADMIN: STOK & KALENDER (FR-07) di alamat "/admin/kalender?id=1".
-    Data dari AdminStokServlet: "p" = produk, "jadwal" = reservasi produk ini.
+    Data dari AdminController: "p" = produk, "jadwal" = reservasi produk ini.
     Form stok dikirim ke POST /admin/kalender/stok?id=.. dengan aksi: tambah | kurangi | rusak.
 --%>
 <%

@@ -7,7 +7,7 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN ADMIN: VERIFIKASI TRANSAKSI (FR-13) di alamat "/admin/transaksi".
-    Data dari AdminTransaksiServlet: "daftar" = semua transaksi.
+    Data dari AdminController: "daftar" = semua transaksi.
     Tombol Setujui/Tolak dikirim ke POST /admin/transaksi/verifikasi?id=.. dengan setuju=true/false.
 --%>
 <%

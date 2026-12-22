@@ -7,9 +7,9 @@
 <%@page import="java.util.*, rentwear.config.Tampilan"%>
 <%--
     HALAMAN RIWAYAT SEWA (FR-11) di alamat "/riwayat".
-    Data dari SewaServlet: "daftar" = pesanan milik pelanggan yang login.
+    Data dari SewaController: "daftar" = pesanan milik pelanggan yang login.
     Tiap pesanan menampilkan: status (garis langkah), isi, total, pembayaran, form bayar, tombol batal.
-    Form bayar (multipart, ada unggah bukti transfer) dikirim ke POST /sewa/bayar?id=.. (PembayaranServlet), batal ke POST /sewa/batal?id=..
+    Form bayar (multipart, ada unggah bukti transfer) dikirim ke POST /sewa/bayar?id=.. (PembayaranController), batal ke POST /sewa/batal?id=..
 --%>
 <%
     String base = request.getContextPath();
