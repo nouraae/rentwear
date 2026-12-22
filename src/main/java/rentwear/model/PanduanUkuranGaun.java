@@ -13,8 +13,33 @@ package rentwear.model;
  * CATATAN:
  *   - Tabel konversi: Tabel 2.2 proposal.
  */
-public class PanduanUkuranGaun {
+public class PanduanUkuranGaun extends PanduanUkuran {
+    private final double toleransi;
 
-    // TODO: tulis atribut, constructor, dan method di atas.
-    // TODO: tambahkan getter/setter publik seperlunya; atribut tetap private/protected.
+    public PanduanUkuranGaun() {
+        this(2.0);
+    }
+
+    public PanduanUkuranGaun(double toleransi) {
+        this.toleransi = toleransi;
+    }
+
+    @Override
+    public double getToleransi() {
+        return toleransi;
+    }
+
+    @Override
+    public String tentukanUkuran(UkuranPelanggan u) {
+        wajibAda(u);
+        return label(indeksIdeal(u, 0));
+    }
+
+    @Override
+    protected int indeksIdeal(UkuranPelanggan u, double geser) {
+        int indeksDada = indeksUkuran(u.getLingkarDada() + geser, DADA);
+        int indeksPinggang = indeksUkuran(u.getLingkarPinggang() + geser, PINGGANG);
+        int indeksPinggul = indeksUkuran(u.getLingkarPinggul() + geser, PINGGUL);
+        return Math.max(indeksDada, Math.max(indeksPinggang, indeksPinggul));
+    }
 }

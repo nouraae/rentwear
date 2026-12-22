@@ -13,8 +13,32 @@ package rentwear.model;
  * CATATAN:
  *   - Aksesoris tidak punya panduan (all size, getPanduanUkuran() = null).
  */
-public class PanduanUkuranAdat {
+public class PanduanUkuranAdat extends PanduanUkuran {
+    private final double toleransi;
 
-    // TODO: tulis atribut, constructor, dan method di atas.
-    // TODO: tambahkan getter/setter publik seperlunya; atribut tetap private/protected.
+    public PanduanUkuranAdat() {
+        this(2.0);
+    }
+
+    public PanduanUkuranAdat(double toleransi) {
+        this.toleransi = toleransi;
+    }
+
+    @Override
+    public double getToleransi() {
+        return toleransi;
+    }
+
+    @Override
+    public String tentukanUkuran(UkuranPelanggan u) {
+        wajibAda(u);
+        return label(indeksIdeal(u, 0));
+    }
+
+    @Override
+    protected int indeksIdeal(UkuranPelanggan u, double geser) {
+        int indeksDada = indeksUkuran(u.getLingkarDada() + geser, DADA);
+        int indeksPinggang = indeksUkuran(u.getLingkarPinggang() + geser, PINGGANG);
+        return Math.max(indeksDada, indeksPinggang);
+    }
 }
