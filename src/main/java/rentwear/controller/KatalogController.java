@@ -1,10 +1,14 @@
 package rentwear.controller;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
 import rentwear.dev.DataTiruan;
+import rentwear.model.PanduanUkuran;
+import rentwear.model.UkuranPelanggan;
 
 /**
  * PJ: (Paket Produk & Katalog: FR-04, FR-05; bagian stok di detail = Paket Ketersediaan; rekomendasi ukuran = Paket Ukuran)
@@ -31,7 +35,35 @@ public class KatalogController extends BaseController {
     @GetMapping("/produk")
     public String detail(HttpServletRequest req) {
         // TODO: ganti DataTiruan.produk(id) dengan data asli dari database.
-        req.setAttribute("p", DataTiruan.produk(id(req)));
+        Map<String, Object> p = DataTiruan.produk(id(req));
+        req.setAttribute("p", p);
+        isiRekomendasi(req, p);
         return tampil(req, "produk-detail");
+    }
+
+    /**
+     * FR-09: Menampilkan rekomendasi ukuran bagi pelanggan
+     * yang sudah mengisi ukuran dan produk memiliki panduan ukuran.
+     * Jika database tidak dapat dibaca, rekomendasi dilewati.
+     */
+    private static void isiRekomendasi(HttpServletRequest req, Map<String, Object> p) {
+        if (!cek(req, "Pelanggan")) {
+            return;
+        }
+
+        PanduanUkuran panduan = PanduanUkuran.untukJenis((String) p.get("jenis"));
+        if (panduan == null) {
+            return;
+        }
+
+        try {
+            Integer idPengguna = (Integer) req.getSession().getAttribute("idPengguna");
+            UkuranPelanggan ukuran = UkuranPelanggan.ambil(idPengguna);
+            if (ukuran != null) {
+                req.setAttribute("rekomendasi", panduan.tentukanUkuran(ukuran));
+            }
+        } catch (IllegalStateException e) {
+            // Lewati rekomendasi jika database tidak dapat dibaca.
+        }
     }
 }

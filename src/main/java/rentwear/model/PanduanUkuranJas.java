@@ -13,8 +13,46 @@ package rentwear.model;
  * CATATAN:
  *   - Tinggi badan memengaruhi panjang lengan/jas.
  */
-public class PanduanUkuranJas {
+public class PanduanUkuranJas extends PanduanUkuran {
+    // Asumsi batas tinggi badan untuk catatan panjang jas
+    private static final double TINGGI_PENDEK = 160.0;
+    private static final double TINGGI_JANGKUNG = 180.0;
+    private final double toleransi;
 
-    // TODO: tulis atribut, constructor, dan method di atas.
-    // TODO: tambahkan getter/setter publik seperlunya; atribut tetap private/protected.
+    public PanduanUkuranJas() {
+        this(2.0);
+    }
+
+    public PanduanUkuranJas(double toleransi) {
+        this.toleransi = toleransi;
+    }
+
+    @Override
+    public double getToleransi() {
+        return toleransi;
+    }
+
+    @Override
+    public String tentukanUkuran(UkuranPelanggan u) {
+        wajibAda(u);
+        return label(indeksIdeal(u, 0));
+    }
+
+    @Override
+    protected int indeksIdeal(UkuranPelanggan u, double geser) {
+        return indeksUkuran(u.getLingkarDada() + geser, DADA);
+    }
+
+    // Catatan panjang jas berdasarkan tinggi badan (null jika tinggi normal)
+    public String catatanTinggi(UkuranPelanggan u) {
+        wajibAda(u);
+
+        if (u.getTinggiBadan() >= TINGGI_JANGKUNG) {
+            return "Anda tergolong tinggi, cek panjang badan dan lengan jas sebelum menyewa.";
+        }
+        if (u.getTinggiBadan() <= TINGGI_PENDEK) {
+            return "Anda tergolong pendek, cek panjang badan dan lengan jas sebelum menyewa.";
+        }
+        return null;
+    }
 }
