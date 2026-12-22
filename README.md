@@ -185,31 +185,96 @@ Tunggu `Started RentwearApplication in ... seconds`, buka **http://localhost:808
 ---------------------------------------------------------------------------
 ## 5. Kerja bersama lewat GitHub
 
-**Pembuat repo (sekali):** github.com > New repository `rentwear` (**jangan** centang README/.gitignore) > Settings > Collaborators > tambahkan lima anggota. Lalu di folder proyek:
+Repo sudah dibuat dan `main` sudah berisi proyek. Anggota lain **tidak perlu `git init`**; cukup ambil (clone) lalu lanjutkan di branch paket masing-masing. Alamat repo: `https://github.com/nouraae/rentwear.git` (kamu sudah ditambahkan sebagai collaborator; bila belum bisa push, minta undangan di GitHub).
+
+### A. Persiapan awal (sekali saja per orang)
+
+1. **Cek Git:** `git --version`. Belum ada? Pasang dari https://git-scm.com lalu buka ulang terminal.
+2. **Isi identitas** (nama dan email yang sama dengan akun GitHub-mu):
+   ```
+   git config --global user.name "Nama Kamu"
+   git config --global user.email "emailkamu@contoh.com"
+   ```
+3. **Ambil proyek** (pilih folder kerja dulu, misalnya `D:\document\VS_Code\PBO_prak`):
+   ```
+   git clone https://github.com/nouraae/rentwear.git
+   cd rentwear
+   ```
+   Saat pertama kali push, GitHub meminta login lewat browser; ikuti saja.
+4. **Jalankan aplikasi dan siapkan database** sesuai bagian 4 (impor `rentwear.sql`, lalu `mvn`). Pastikan http://localhost:8080 tampil sebelum mulai mengubah kode.
+5. **Sudah punya folder dari ZIP atau salinan lama?** Jangan ditimpa. Clone ke folder baru, lalu salin berkas kerjamu ke berkas yang sama di folder baru (lihat juga "Mulai di sini" nomor 2).
+
+### B. Membuat branch paketmu (sekali saja)
+
+Jangan bekerja di `main`. Satu paket = satu branch:
+
+| Paket | Nama branch |
+|---|---|
+| 1 Akun | `paket-1-akun` |
+| 2 Produk & Katalog | `paket-2-produk-katalog` |
+| 3 Ketersediaan | `paket-3-ketersediaan` |
+| 4 Ukuran | `paket-4-ukuran` |
+| 5 Penyewaan | `paket-5-penyewaan` |
+| 6 Pembayaran | `paket-6-pembayaran` |
+
 ```
-git init
-git add .
-git commit -m "Starter RentWear"
-git branch -M main
-git remote add origin https://github.com/USERNAME/rentwear.git
-git push -u origin main
+git checkout main
+git pull origin main
+git checkout -b paket-1-akun
 ```
-**Anggota lain (sekali):** `git clone https://github.com/USERNAME/rentwear.git`, lalu ikuti bagian 4.
+(ganti `paket-1-akun` dengan branch paketmu). Cek posisi dengan `git branch`; tanda `*` harus ada di branch paketmu.
 
-**Alur harian (satu branch per paket):**
-1. `git checkout main` lalu `git pull origin main`.
-2. Buat branch (sekali): `git checkout -b paket-1-akun` (lainnya: `paket-2-produk-katalog`, `paket-3-ketersediaan`, `paket-4-ukuran`, `paket-5-penyewaan`, `paket-6-pembayaran`).
-3. Kerjakan, lalu `git add .`, `git commit -m "Implementasi registrasi pelanggan"`, `git push -u origin paket-1-akun` (berikutnya cukup `git push`). Cek `git branch`: jangan bekerja di `main`.
-4. Bagian sudah jalan: GitHub > **Compare & pull request** > minta satu anggota memeriksa > **Merge** ke `main`.
-5. Sebelum lanjut: `git pull origin main` untuk membawa perubahan teman.
+### C. Alur setiap kali mengerjakan (diulang terus)
 
-**Push ditolak** (`rejected` / `fetch first`): `git pull origin main`, lalu `git push`. **Salah commit, belum di-push:** `git add .` lalu `git commit --amend`. **Sudah di-push:** buat commit baru, jangan `--force`. **Salah remote:** `git remote set-url origin <alamat>`.
+1. **Ambil perubahan terbaru** dari teman, sebelum mulai mengetik:
+   ```
+   git checkout main
+   git pull origin main
+   git checkout paket-1-akun
+   git merge main
+   ```
+   (`merge main` membawa perubahan teman ke branch-mu. Bila muncul `CONFLICT`, lihat bagian E.)
+2. **Kerjakan kode** hanya di berkas paketmu (lihat bagian 2), lalu jalankan `mvn` dan cek di browser. Berhenti dengan `Ctrl + C`.
+3. **Lihat apa yang berubah:** `git status`. Pastikan hanya berkas paketmu yang muncul. Berkas aneh (misalnya sandi MySQL di `Koneksi.java`) **jangan** ikut.
+4. **Simpan (commit):**
+   ```
+   git add .
+   git commit -m "Implementasi registrasi pelanggan"
+   ```
+   Tulis pesan singkat yang menjelaskan isinya. Commit kecil dan sering lebih aman daripada satu commit besar.
+5. **Kirim ke GitHub (push):**
+   ```
+   git push -u origin paket-1-akun
+   ```
+   Untuk push berikutnya cukup `git push`.
+6. Ulangi dari langkah 2 sampai bagianmu selesai.
 
-**Aturan agar tidak bentrok:**
-- Edit hanya berkas paketmu; perlu mengubah berkas paket lain, kabari pemiliknya.
-- `AdminController.java`: hanya bagian paketmu, commit kecil dan sering, `git pull origin main` sebelum mengedit.
-- Jangan ubah signature method milik paket lain, dan jangan commit sandi MySQL pribadi.
-- `CONFLICT` saat pull: buka berkas bertanda `<<<<<<<`, pilih isi yang benar (biasanya gabungan keduanya), hapus tandanya, lalu `git add .` dan `git commit`. Ragu? Tanya dulu.
+### D. Menggabungkan ke `main` (setelah satu bagian jalan)
+
+1. Buka repo di GitHub. Muncul tombol **Compare & pull request** untuk branch-mu; klik.
+2. Isi judul dan ringkasan singkat (apa yang diisi, cara mengeceknya), lalu **Create pull request**.
+3. Minta **satu anggota lain** memeriksa. Setelah disetujui, klik **Merge pull request**, lalu **Confirm merge**.
+4. Semua orang lalu menjalankan `git checkout main` dan `git pull origin main` supaya kodenya sama.
+5. Lanjut mengerjakan bagian berikutnya di branch yang sama: kembali ke bagian C langkah 1.
+
+### E. Kalau ada masalah
+
+| Masalah | Penyelesaian |
+|---|---|
+| Push ditolak (`rejected` / `fetch first`) | `git pull origin paket-1-akun`, lalu `git push` |
+| `CONFLICT` saat pull atau merge | Buka berkas bertanda `<<<<<<<`, pilih isi yang benar (biasanya gabungan keduanya), hapus tanda `<<<<<<<`, `=======`, `>>>>>>>`, lalu `git add .` dan `git commit`. Ragu? Tanya pemilik berkasnya |
+| Salah commit, belum di-push | Perbaiki berkasnya, `git add .`, lalu `git commit --amend` |
+| Salah commit, sudah di-push | Buat commit baru yang memperbaikinya. Jangan `--force` |
+| Terlanjur bekerja di `main` (belum commit) | `git checkout -b paket-1-akun`; perubahanmu ikut pindah ke branch baru |
+| Lupa branch mana yang aktif | `git branch` |
+| Salah alamat remote | `git remote set-url origin <alamat>` |
+
+### F. Aturan agar tidak bentrok
+
+- Edit hanya berkas paketmu; perlu mengubah berkas paket lain, kabari pemiliknya dulu.
+- `AdminController.java`: hanya bagian paketmu (`// === Paket N ===`), jangan memformat ulang bagian orang lain, commit kecil dan sering, `git pull origin main` sebelum mengedit.
+- Jangan ubah signature method milik paket lain (kontrak di proposal 3.4.1).
+- Jangan commit sandi MySQL pribadi (`Koneksi.java`) dan jangan commit folder `target`.
 - Jangan `git push --force`.
 
 **Membagikan sebagai ZIP:** hapus folder `target` (dibuat ulang otomatis); sertakan `.git` hanya bila penerima perlu riwayat; jangan ikutkan sandi MySQL pribadi.
