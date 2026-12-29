@@ -9,7 +9,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
+import rentwear.config.Tampilan;
 import rentwear.dev.DataTiruan;
+import rentwear.exception.BisnisException;
+import rentwear.model.DataPengembalian;
+import rentwear.model.Penyewaan;
+import rentwear.model.StatusSewa;
 
 /**
  * Semua halaman Admin dalam satu controller (semua rute diawali /admin, hanya untuk peran Admin).
@@ -20,25 +25,54 @@ import rentwear.dev.DataTiruan;
 public class AdminController extends BaseController {
 
     // ======================= Paket 5 Penyewaan (FR-14) =======================
-    // Halaman: admin/dashboard.jsp (daftar pesanan + serahkan / catat pengembalian).
+    // PJ: Neila. Halaman: admin/dashboard.jsp (daftar pesanan + serahkan / catat pengembalian).
     //   GET  /admin                  daftar pesanan
     //   POST /admin/sewa/serahkan    parameter id
     //   POST /admin/sewa/kembali     parameter id, tglKembali, kondisi
-    // TODO: serahkan -> Penyewaan.ubahStatus(SEDANG_DISEWA); kembali -> Admin.catatPengembalian(DataPengembalian)
-    //       (hitung denda telat dan biaya kerusakan, lepaskan jadwal, status DIKEMBALIKAN).
 
     @GetMapping("")
     public String dashboard(HttpServletRequest req) {
         if (!cek(req, "Admin")) return alihkan("/login");
-        req.setAttribute("daftar", DataTiruan.riwayat());
+        req.setAttribute("daftar", SewaController.untukTampilan(Penyewaan.semua()));
         return tampil(req, "admin/dashboard");
     }
 
-    @PostMapping({ "/sewa/serahkan", "/sewa/kembali" })
-    public String ubahStatusSewa(HttpServletRequest req) {
+    @PostMapping("/sewa/serahkan")
+    public String serahkanSewa(HttpServletRequest req) {
         if (!cek(req, "Admin")) return alihkan("/login");
-        belumJadi(req);
+        Penyewaan sewa = ambilSewa(req);
+        if (sewa.ubahStatus(StatusSewa.SEDANG_DISEWA)) {
+            pesan(req, "Pakaian untuk pesanan #" + sewa.getIdSewa() + " sudah diserahkan.");
+        } else {
+            galat(req, "Pesanan dengan status \"" + sewa.tampilkanStatus() + "\" belum bisa diserahkan.");
+        }
         return alihkan("/admin");
+    }
+
+    @PostMapping("/sewa/kembali")
+    public String catatKembali(HttpServletRequest req) {
+        if (!cek(req, "Admin")) return alihkan("/login");
+        Penyewaan sewa = ambilSewa(req);
+        try {
+            DataPengembalian data = new DataPengembalian(sewa);
+            data.prosesPengembalian(SewaController.bacaTanggal(req, "tglKembali"), req.getParameter("kondisi"));
+            data.simpan();
+            pesan(req, "Pengembalian pesanan #" + sewa.getIdSewa() + " tercatat. Denda telat Rp"
+                + Tampilan.rupiah(data.hitungDendaTelat()) + ", biaya kerusakan Rp"
+                + Tampilan.rupiah(data.hitungBiayaKerusakan()) + ", total tagihan Rp"
+                + Tampilan.rupiah(data.hitungTotalBiaya()) + ".");
+        } catch (BisnisException e) {
+            galat(req, e.getMessage());
+        }
+        return alihkan("/admin");
+    }
+
+    private static Penyewaan ambilSewa(HttpServletRequest req) {
+        Penyewaan sewa = Penyewaan.ambil(id(req));
+        if (sewa == null) {
+            throw new BisnisException("Pesanan tidak ditemukan.");
+        }
+        return sewa;
     }
 
     // ======================= Paket 2 Produk (FR-03) =======================

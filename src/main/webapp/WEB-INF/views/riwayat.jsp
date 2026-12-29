@@ -1,10 +1,10 @@
 <%--
     Document   : riwayat
-    Author     : 
+    Author     : Neila (daftar riwayat), Tiara (form bayar)
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
-<%@page import="java.util.*, rentwear.config.Tampilan"%>
+<%@page import="java.util.*, rentwear.config.Tampilan, rentwear.model.DataPengembalian"%>
 <%--
     HALAMAN RIWAYAT SEWA (FR-11) di alamat "/riwayat".
     Data dari SewaController: "daftar" = pesanan milik pelanggan yang login.
@@ -53,6 +53,17 @@
         </p>
         <div class="fw-semibold text-primary">Total Rp<%= Tampilan.rupiah(s.get("total")) %></div>
 
+        <%-- Rincian pengembalian (FR-14), muncul setelah admin mencatat pakaian kembali --%>
+        <% DataPengembalian kembali = (DataPengembalian) s.get("pengembalian");
+           if (kembali != null) { %>
+            <div class="small border rounded p-2 my-2">
+                Dikembalikan <%= kembali.getTglKembali() %> &middot; Kondisi: <%= kembali.tampilkanKondisi() %><br>
+                Denda telat (<%= kembali.hitungHariTelat() %> hari): Rp<%= Tampilan.rupiah(kembali.hitungDendaTelat()) %><br>
+                Biaya kerusakan: Rp<%= Tampilan.rupiah(kembali.hitungBiayaKerusakan()) %><br>
+                <b>Tagihan tambahan: Rp<%= Tampilan.rupiah(kembali.hitungTotalBiaya()) %></b>
+            </div>
+        <% } %>
+
         <%-- Info pembayaran (muncul bila sudah ada transaksi) + link struk --%>
         <% if (transaksi != null) { %>
             <div class="text-muted small">
@@ -92,7 +103,8 @@
 
         <%-- Tombol batal: hanya bila pesanan masih boleh dibatalkan (FR-10) --%>
         <% if (Boolean.TRUE.equals(s.get("dapatDibatalkan"))) { %>
-            <form method="post" action="<%= base %>/sewa/batal?id=<%= s.get("id") %>" style="margin-top:8px">
+            <form method="post" action="<%= base %>/sewa/batal?id=<%= s.get("id") %>" style="margin-top:8px"
+                  onsubmit="return confirm('Batalkan pesanan #<%= s.get("id") %>?')">
                 <button class="btn btn-sm btn-danger" type="submit">Batalkan</button>
             </form>
         <% } %>
