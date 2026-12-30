@@ -1,7 +1,7 @@
 package rentwear.model;
 
 /**
- * PJ     : 
+ * PJ     : MillaShinta 
  * Rancangan: class Jas extends Produk
  *
  * ATRIBUT (sesuai class diagram):
@@ -17,8 +17,57 @@ package rentwear.model;
  * CATATAN:
  *   - Biaya pembersihan dikenakan SEKALI per unit, bukan per hari.
  */
-public class Jas {
 
-    // TODO: tulis atribut, constructor, dan method di atas.
-    // TODO: tambahkan getter/setter publik seperlunya; atribut tetap private/protected.
+package rentwear.model;
+
+public class Jas extends Produk {
+
+    private String jenisJas;
+    private String bahan;
+    private double biayaPembersihan;
+
+    public Jas(int id, String nama, String kategori,
+               String warna, double hargaDasar,
+               String jenisJas, String bahan,
+               double biayaPembersihan) {
+
+        super(id, nama, kategori, warna, hargaDasar);
+        this.jenisJas = jenisJas;
+        this.bahan = bahan;
+        this.biayaPembersihan = biayaPembersihan;
+    }
+
+    @Override
+    public double hitungHargaSewa(int hari) {
+        if (hari <= 0) {
+            throw new IllegalArgumentException(
+                "Lama sewa harus lebih dari 0 hari."
+            );
+        }
+
+        return (hargaDasar * hari) + biayaPembersihan;
+    }
+
+    @Override
+    public String ambilDetail() {
+        return "Jenis jas: " + jenisJas +
+               ", Bahan: " + bahan;
+    }
+
+    @Override
+    public PanduanUkuran getPanduanUkuran() {
+        return new PanduanUkuranJas();
+    }
+
+    public double getBiayaPembersihan() {
+        return biayaPembersihan;
+    }
+
+    public String getJenisJas() {
+        return jenisJas;
+    }
+
+    public String getBahan() {
+        return bahan;
+    }
 }

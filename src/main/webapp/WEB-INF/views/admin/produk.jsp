@@ -1,6 +1,6 @@
 <%--
     Document   : produk
-    Author     : 
+    Author     : MillaShinta
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
@@ -31,6 +31,9 @@
 <jsp:include page="/WEB-INF/views/layout/header.jsp"><jsp:param name="menu" value="produk"/></jsp:include>
 
 <h1 class="h3 mb-3">Kelola Pakaian</h1>
+<% if (request.getAttribute("pesan") != null) { %><div class="alert alert-success"><%= Tampilan.h(request.getAttribute("pesan")) %></div><% } %>
+<% if (request.getAttribute("galat") != null) { %><div class="alert alert-danger"><%= Tampilan.h(request.getAttribute("galat")) %></div><% } %>
+<% if (request.getAttribute("peringatan") != null) { %><div class="alert alert-warning"><%= Tampilan.h(request.getAttribute("peringatan")) %></div><% } %>
 
 <%-- 1. Form tambah / ubah --%>
 <div class="card card-body mb-3">

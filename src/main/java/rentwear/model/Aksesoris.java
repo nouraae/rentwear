@@ -1,7 +1,7 @@
 package rentwear.model;
 
 /**
- * PJ     : 
+ * PJ     : MillaShinta
  * Rancangan: class Aksesoris extends Produk
  *
  * ATRIBUT (sesuai class diagram):
@@ -16,8 +16,48 @@ package rentwear.model;
  * CATATAN:
  *   - Karena all size, pemeriksaan ukuran dilewati di halaman pemesanan dan filter "sesuai ukuran saya".
  */
-public class Aksesoris {
+ 
+package rentwear.model;
 
-    // TODO: tulis atribut, constructor, dan method di atas.
-    // TODO: tambahkan getter/setter publik seperlunya; atribut tetap private/protected.
+public class Aksesoris extends Produk {
+
+    private String jenisAksesoris;
+
+    public Aksesoris(int id, String nama, String kategori,
+                     String warna, double hargaDasar,
+                     String jenisAksesoris) {
+
+        super(id, nama, kategori, warna, hargaDasar);
+        this.jenisAksesoris = jenisAksesoris;
+    }
+
+    @Override
+    public double hitungHargaSewa(int hari) {
+        if (hari <= 0) {
+            throw new IllegalArgumentException(
+                "Lama sewa harus lebih dari 0 hari."
+            );
+        }
+
+        return hargaDasar * hari;
+    }
+
+    @Override
+    public String ambilDetail() {
+        return "Jenis aksesoris: " + jenisAksesoris;
+    }
+
+    @Override
+    public PanduanUkuran getPanduanUkuran() {
+        return null;
+    }
+
+    @Override
+    public boolean isAllSize() {
+        return true;
+    }
+
+    public String getJenisAksesoris() {
+        return jenisAksesoris;
+    }
 }

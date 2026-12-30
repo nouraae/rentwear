@@ -1,7 +1,7 @@
 package rentwear.model;
 
 /**
- * PJ     : 
+ * PJ     : MillaShinta
  * Rancangan: abstract class Produk
  *
  * ATRIBUT (sesuai class diagram):
@@ -27,8 +27,70 @@ package rentwear.model;
  *   - Gaun/Jas/PakaianAdat/Aksesoris tersimpan satu tabel `produk` (kolom jenis membedakan); baca/tulis lewat JDBC.
  *   - Dipanggil ItemSewa.hitungSubtotal() (modul Penyewaan) lewat hitungHargaSewa() -> jangan ubah signature tanpa kabar.
  */
-public class Produk {
 
-    // TODO: tulis atribut, constructor, dan method di atas.
-    // TODO: tambahkan getter/setter publik seperlunya; atribut tetap private/protected.
+package rentwear.model;
+
+public abstract class Produk {
+
+    protected int idProduk;
+    protected String nama;
+    protected String kategori;
+    protected String warna;
+    protected double hargaDasar;
+
+    public Produk(int idProduk, String nama,
+                  String kategori, String warna,
+                  double hargaDasar) {
+        this.idProduk = idProduk;
+        this.nama = nama;
+        this.kategori = kategori;
+        this.warna = warna;
+        this.hargaDasar = hargaDasar;
+    }
+
+    public abstract double hitungHargaSewa(int hari);
+
+    public abstract String ambilDetail();
+
+    public abstract PanduanUkuran getPanduanUkuran();
+
+    public boolean isAllSize() {
+        return false;
+    }
+
+    public int getIdProduk() {
+        return idProduk;
+    }
+
+    public String getNama() {
+        return nama;
+    }
+
+    public String getKategori() {
+        return kategori;
+    }
+
+    public String getWarna() {
+        return warna;
+    }
+
+    public double getHargaDasar() {
+        return hargaDasar;
+    }
+
+    public void setNama(String nama) {
+        this.nama = nama;
+    }
+
+    public void setKategori(String kategori) {
+        this.kategori = kategori;
+    }
+
+    public void setWarna(String warna) {
+        this.warna = warna;
+    }
+
+    public void setHargaDasar(double hargaDasar) {
+        this.hargaDasar = hargaDasar;
+    }
 }
