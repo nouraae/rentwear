@@ -28,8 +28,6 @@ package rentwear.model;
  *   - Dipanggil ItemSewa.hitungSubtotal() (modul Penyewaan) lewat hitungHargaSewa() -> jangan ubah signature tanpa kabar.
  */
 
-package rentwear.model;
-
 public abstract class Produk {
 
     protected int idProduk;
@@ -38,9 +36,14 @@ public abstract class Produk {
     protected String warna;
     protected double hargaDasar;
 
+    // Atribut tambahan untuk kebutuhan database
+    protected String jenis;
+    protected String gambar;
+
     public Produk(int idProduk, String nama,
                   String kategori, String warna,
                   double hargaDasar) {
+
         this.idProduk = idProduk;
         this.nama = nama;
         this.kategori = kategori;
@@ -78,6 +81,14 @@ public abstract class Produk {
         return hargaDasar;
     }
 
+    public String getJenis() {
+        return jenis;
+    }
+
+    public String getGambar() {
+        return gambar;
+    }
+
     public void setNama(String nama) {
         this.nama = nama;
     }
@@ -92,5 +103,13 @@ public abstract class Produk {
 
     public void setHargaDasar(double hargaDasar) {
         this.hargaDasar = hargaDasar;
+    }
+
+    public void setJenis(String jenis) {
+        this.jenis = jenis;
+    }
+
+    public void setGambar(String gambar) {
+        this.gambar = gambar;
     }
 }

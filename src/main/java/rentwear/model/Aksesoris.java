@@ -1,23 +1,19 @@
+
 package rentwear.model;
 
 /**
  * PJ     : MillaShinta
  * Rancangan: class Aksesoris extends Produk
  *
- * ATRIBUT (sesuai class diagram):
+ * ATRIBUT:
  *   - jenisAksesoris: String
  *
- * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
- *   + hitungHargaSewa(hari): double   -> hargaDasar x hari
+ * METHOD:
+ *   + hitungHargaSewa(hari): double
  *   + ambilDetail(): String
- *   + getPanduanUkuran(): PanduanUkuran   -> return null (all size)
- *   + isAllSize(): boolean   -> override menjadi true
- *
- * CATATAN:
- *   - Karena all size, pemeriksaan ukuran dilewati di halaman pemesanan dan filter "sesuai ukuran saya".
+ *   + getPanduanUkuran(): PanduanUkuran
+ *   + isAllSize(): boolean
  */
- 
-package rentwear.model;
 
 public class Aksesoris extends Produk {
 
@@ -25,10 +21,13 @@ public class Aksesoris extends Produk {
 
     public Aksesoris(int id, String nama, String kategori,
                      String warna, double hargaDasar,
-                     String jenisAksesoris) {
+                     String jenisAksesoris, String gambar) {
 
         super(id, nama, kategori, warna, hargaDasar);
         this.jenisAksesoris = jenisAksesoris;
+
+        this.jenis = "AKSESORIS";
+        this.gambar = gambar;
     }
 
     @Override

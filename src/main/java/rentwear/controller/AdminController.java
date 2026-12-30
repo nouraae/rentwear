@@ -84,13 +84,33 @@ public class AdminController extends BaseController {
                 if (lama.getJenis().equals(jenis) && lama.getGambar() != null && !lama.getGambar().isBlank()) gambar = lama.getGambar();
             }
             if (harga <= 0) throw new rentwear.exception.BisnisException("Harga dasar harus lebih dari 0.");
+            
             rentwear.model.Produk produk = switch (jenis) {
-                case "GAUN" -> new rentwear.model.Gaun(id,nama,kategori,warna,harga,bahan,atribut,gambar);
-                case "JAS" -> new rentwear.model.Jas(id,nama,kategori,warna,harga,bahan,atribut,biaya,gambar);
-                case "ADAT" -> new rentwear.model.PakaianAdat(id,nama,kategori,warna,harga,bahan,atribut,gambar);
-                case "AKSESORIS" -> new rentwear.model.Aksesoris(id,nama,kategori,warna,harga,atribut,gambar);
-                default -> throw new rentwear.exception.BisnisException("Jenis produk tidak valid.");
-            };
+            case "GAUN" -> new rentwear.model.Gaun(
+            id, nama, kategori, warna, harga,
+            atribut, bahan, gambar
+            );
+
+            case "JAS" -> new rentwear.model.Jas(
+            id, nama, kategori, warna, harga,
+            atribut, bahan, biaya, gambar
+            );
+
+            case "ADAT" -> new rentwear.model.PakaianAdat(
+            id, nama, kategori, warna, harga,
+            atribut, bahan, gambar
+            );
+
+            case "AKSESORIS" -> new rentwear.model.Aksesoris(
+            id, nama, kategori, warna, harga,
+            atribut, gambar
+            );
+
+            default -> throw new rentwear.exception.BisnisException(
+            "Jenis produk tidak valid."
+            );
+};
+
             Map<String,Integer> stok = new java.util.LinkedHashMap<>();
             stok.put("S", angkaBulat(req,"stokS")); stok.put("M", angkaBulat(req,"stokM"));
             stok.put("L", angkaBulat(req,"stokL")); stok.put("XL", angkaBulat(req,"stokXL"));

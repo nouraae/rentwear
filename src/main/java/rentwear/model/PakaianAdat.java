@@ -1,23 +1,14 @@
+
 package rentwear.model;
 
 /**
  * PJ     : MillaShinta
  * Rancangan: class PakaianAdat extends Produk
  *
- * ATRIBUT (sesuai class diagram):
+ * ATRIBUT:
  *   - asalDaerah: String
  *   - bahan: String
- *
- * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
- *   + hitungHargaSewa(hari): double   -> hargaDasar x hari, diskon 10% bila hari >= 3
- *   + ambilDetail(): String
- *   + getPanduanUkuran(): PanduanUkuran   -> new PanduanUkuranAdat()
- *
- * CATATAN:
- *   - Contoh polimorfisme: rumus tarif berbeda dari Gaun/Jas.
  */
-
-package rentwear.model;
 
 public class PakaianAdat extends Produk {
 
@@ -26,11 +17,15 @@ public class PakaianAdat extends Produk {
 
     public PakaianAdat(int id, String nama, String kategori,
                        String warna, double hargaDasar,
-                       String asalDaerah, String bahan) {
+                       String asalDaerah, String bahan,
+                       String gambar) {
 
         super(id, nama, kategori, warna, hargaDasar);
         this.asalDaerah = asalDaerah;
         this.bahan = bahan;
+
+        this.jenis = "ADAT";
+        this.gambar = gambar;
     }
 
     @Override

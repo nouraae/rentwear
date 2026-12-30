@@ -1,25 +1,24 @@
+
 package rentwear.model;
 
 /**
- * PJ     : MillaShinta 
+ * PJ     : MillaShinta
  * Rancangan: class Jas extends Produk
  *
- * ATRIBUT (sesuai class diagram):
+ * ATRIBUT:
  *   - jenisJas: String
  *   - bahan: String
  *   - biayaPembersihan: double
+ *   - gambar: String (diwarisi dari Produk)
  *
- * METHOD (signature jangan diubah tanpa persetujuan anggota terkait, proposal 3.4.1):
- *   + hitungHargaSewa(hari): double   -> (hargaDasar x hari) + biayaPembersihan
+ * METHOD:
+ *   + hitungHargaSewa(hari): double
  *   + ambilDetail(): String
- *   + getPanduanUkuran(): PanduanUkuran   -> new PanduanUkuranJas()
+ *   + getPanduanUkuran(): PanduanUkuran
  *
  * CATATAN:
- *   - Biaya pembersihan dikenakan SEKALI per unit, bukan per hari.
+ *   - Biaya pembersihan dikenakan sekali per unit.
  */
-
-package rentwear.model;
-
 public class Jas extends Produk {
 
     private String jenisJas;
@@ -29,12 +28,15 @@ public class Jas extends Produk {
     public Jas(int id, String nama, String kategori,
                String warna, double hargaDasar,
                String jenisJas, String bahan,
-               double biayaPembersihan) {
+               double biayaPembersihan, String gambar) {
 
         super(id, nama, kategori, warna, hargaDasar);
+
         this.jenisJas = jenisJas;
         this.bahan = bahan;
         this.biayaPembersihan = biayaPembersihan;
+        this.jenis = "JAS";
+        this.gambar = gambar;
     }
 
     @Override

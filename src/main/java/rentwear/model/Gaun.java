@@ -16,21 +16,20 @@ package rentwear.model;
  * CATATAN:
  *   - FR-03, FR-04. Ukuran gaun memakai dada, pinggang, pinggul (modul Ukuran).
  */
-
-package rentwear.model;
-
 public class Gaun extends Produk {
 
     private String model;
     private String bahan;
 
     public Gaun(int id, String nama, String kategori,
-                String warna, double hargaDasar,
-                String model, String bahan) {
+            String warna, double hargaDasar,
+            String model, String bahan, String gambar) {
 
-        super(id, nama, kategori, warna, hargaDasar);
-        this.model = model;
-        this.bahan = bahan;
+    super(id, nama, kategori, warna, hargaDasar);
+    this.model = model;
+    this.bahan = bahan;
+    this.jenis = "GAUN";
+    this.gambar = gambar;
     }
 
     @Override
