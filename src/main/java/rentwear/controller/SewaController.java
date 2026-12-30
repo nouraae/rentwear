@@ -19,6 +19,7 @@ import rentwear.model.PanduanUkuran;
 import rentwear.model.Penyewaan;
 import rentwear.model.Produk;
 import rentwear.model.StatusSewa;
+import rentwear.model.Transaksi;
 import rentwear.model.UkuranPelanggan;
 
 /**
@@ -116,8 +117,7 @@ public class SewaController extends BaseController {
             m.put("total", sewa.hitungTotal());
             m.put("items", items);
             m.put("dapatDibatalkan", sewa.isDapatDibatalkan());
-            // TODO (Tiara, FR-12): isi dengan Map id, metode, status, statusLabel dari Transaksi pesanan ini.
-            m.put("transaksi", null);
+            m.put("transaksi", PembayaranController.untukTampilan(Transaksi.untukSewa(sewa.getIdSewa())));   // Tiara, FR-12
             if (StatusSewa.DIKEMBALIKAN.equals(sewa.getStatus())) {
                 m.put("pengembalian", DataPengembalian.ambil(sewa));
             }

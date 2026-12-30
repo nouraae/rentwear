@@ -3,6 +3,12 @@ package rentwear.controller;
 import java.util.List;
 import java.util.Map;
 
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.MediaTypeFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,6 +21,8 @@ import rentwear.exception.BisnisException;
 import rentwear.model.DataPengembalian;
 import rentwear.model.Penyewaan;
 import rentwear.model.StatusSewa;
+import rentwear.model.Transaksi;
+import rentwear.model.TransferBank;
 
 /**
  * Semua halaman Admin dalam satu controller (semua rute diawali /admin, hanya untuk peran Admin).
@@ -122,22 +130,58 @@ public class AdminController extends BaseController {
     }
 
     // ======================= Paket 6 Pembayaran (FR-13) =======================
-    // Halaman: admin/transaksi.jsp
+    // PJ: Tiara. Halaman: admin/transaksi.jsp
     //   GET  /admin/transaksi              daftar transaksi
+    //   GET  /admin/transaksi/bukti        berkas bukti transfer (parameter id)
     //   POST /admin/transaksi/verifikasi   parameter id, setuju (true / false)
-    // TODO: Admin.verifikasiTransaksi(t, setuju) -> Transaksi.verifikasi(); bila LUNAS ubah Penyewaan ke DIPESAN.
 
     @GetMapping("/transaksi")
     public String daftarTransaksi(HttpServletRequest req) {
         if (!cek(req, "Admin")) return alihkan("/login");
-        req.setAttribute("daftar", DataTiruan.transaksi());
+        req.setAttribute("daftar", Transaksi.semua().stream().map(PembayaranController::untukTampilan).toList());
         return tampil(req, "admin/transaksi");
+    }
+
+    @GetMapping("/transaksi/bukti")
+    public ResponseEntity<Resource> buktiTransfer(HttpServletRequest req) {
+        if (!cek(req, "Admin")) return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        if (!(ambilTransaksi(req).getPembayaran() instanceof TransferBank transfer) || transfer.getBuktiTransfer() == null) {
+            throw new BisnisException("Transaksi ini tidak memiliki bukti transfer.");
+        }
+        Resource berkas = new FileSystemResource(PembayaranController.FOLDER_BUKTI.resolve(transfer.getBuktiTransfer()));
+        if (!berkas.exists()) {
+            throw new BisnisException("Berkas bukti transfer tidak ditemukan di komputer ini.");
+        }
+        return ResponseEntity.ok()
+            .contentType(MediaTypeFactory.getMediaType(berkas).orElse(MediaType.APPLICATION_OCTET_STREAM))
+            .header("X-Content-Type-Options", "nosniff")
+            .body(berkas);
     }
 
     @PostMapping("/transaksi/verifikasi")
     public String verifikasiTransaksi(HttpServletRequest req) {
         if (!cek(req, "Admin")) return alihkan("/login");
-        belumJadi(req);
+        String setuju = req.getParameter("setuju");
+        if (!"true".equals(setuju) && !"false".equals(setuju)) {
+            throw new BisnisException("Pilih setujui atau tolak.");
+        }
+        Transaksi t = ambilTransaksi(req);
+        try {
+            t.verifikasi("true".equals(setuju));
+            pesan(req, "Transaksi #" + t.getIdTransaksi() + (t.isLunas()
+                ? " disetujui. Pesanan #" + t.getIdSewa() + " sekarang berstatus Dipesan."
+                : " ditolak. Pelanggan dapat mengirim ulang pembayaran."));
+        } catch (BisnisException e) {
+            galat(req, e.getMessage());
+        }
         return alihkan("/admin/transaksi");
+    }
+
+    private static Transaksi ambilTransaksi(HttpServletRequest req) {
+        Transaksi t = Transaksi.ambil(id(req));
+        if (t == null) {
+            throw new BisnisException("Transaksi tidak ditemukan.");
+        }
+        return t;
     }
 }

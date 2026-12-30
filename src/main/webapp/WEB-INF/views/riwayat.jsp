@@ -68,13 +68,15 @@
         <% if (transaksi != null) { %>
             <div class="text-muted small">
                 Pembayaran: <%= Tampilan.h(transaksi.get("metode")) %> &middot;
-                <span class="badge rounded-pill text-bg-<%= "LUNAS".equals(transaksi.get("status")) ? "success" : "warning" %>"><%= Tampilan.h(transaksi.get("statusLabel")) %></span>
+                <span class="badge rounded-pill text-bg-<%= "LUNAS".equals(transaksi.get("status")) ? "success" : "DITOLAK".equals(transaksi.get("status")) ? "danger" : "warning" %>"><%= Tampilan.h(transaksi.get("statusLabel")) %></span>
                 <a class="btn btn-sm btn-outline-secondary" href="<%= base %>/transaksi/struk?id=<%= transaksi.get("id") %>">Struk</a>
             </div>
         <% } %>
 
-        <%-- Form bayar: hanya saat status MENUNGGU_PEMBAYARAN (FR-12) --%>
-        <% if ("MENUNGGU_PEMBAYARAN".equals(status)) { %>
+        <%-- Form bayar: saat status MENUNGGU_PEMBAYARAN dan belum ada pembayaran yang menunggu verifikasi (FR-12) --%>
+        <% boolean ditolak = transaksi != null && "DITOLAK".equals(transaksi.get("status"));
+           if ("MENUNGGU_PEMBAYARAN".equals(status) && (transaksi == null || ditolak)) { %>
+            <% if (ditolak) { %><div class="text-danger small">Pembayaran sebelumnya ditolak admin. Silakan kirim ulang.</div><% } %>
             <%-- enctype multipart karena ada unggahan file bukti transfer. Kolom yang tampil mengikuti metode (lihat script di bawah). --%>
             <form method="post" enctype="multipart/form-data" action="<%= base %>/sewa/bayar?id=<%= s.get("id") %>" class="bar form-bayar d-flex flex-wrap gap-2 align-items-end mb-3" style="margin-top:10px">
                 <label>Metode
@@ -87,14 +89,14 @@
                 <%-- Dompet digital --%>
                 <span class="grup-dompet d-flex flex-wrap gap-2">
                     <label>Penyedia<select class="form-select" name="penyedia"><option>GoPay</option><option>OVO</option><option>DANA</option></select></label>
-                    <label>No. telepon<input class="form-control" name="noTelepon"></label>
+                    <label>No. telepon<input class="form-control" name="noTelepon" type="tel" placeholder="081234567890" required></label>
                 </span>
 
                 <%-- Transfer bank --%>
                 <span class="grup-transfer d-none flex-wrap gap-2">
-                    <label>Nama bank<input class="form-control" name="namaBank" placeholder="BCA / BNI"></label>
-                    <label>No. rekening<input class="form-control" name="noRekening"></label>
-                    <label>Bukti transfer<input class="form-control" type="file" name="buktiTransfer" accept="image/*,.pdf"></label>
+                    <label>Nama bank<input class="form-control" name="namaBank" placeholder="BCA / BNI" maxlength="30" required></label>
+                    <label>No. rekening<input class="form-control" name="noRekening" inputmode="numeric" placeholder="8-20 angka" required></label>
+                    <label>Bukti transfer<input class="form-control" type="file" name="buktiTransfer" accept=".jpg,.jpeg,.png,.webp,.pdf" required></label>
                 </span>
 
                 <button class="btn btn-primary" type="submit">Bayar</button>
@@ -124,8 +126,18 @@
             f.querySelector('.grup-dompet').classList.toggle('d-none', !dompet);
             f.querySelector('.grup-transfer').classList.toggle('d-flex', !dompet);
             f.querySelector('.grup-transfer').classList.toggle('d-none', dompet);
+            // Kolom yang tersembunyi dimatikan agar tidak ikut divalidasi dan dikirim
+            f.querySelectorAll('.grup-dompet input, .grup-dompet select').forEach(function (k) { k.disabled = !dompet; });
+            f.querySelectorAll('.grup-transfer input').forEach(function (k) { k.disabled = dompet; });
         }
         pilih.addEventListener('change', atur);
+        // Batas server 2 MB untuk seluruh form, jadi berkas dibatasi sedikit di bawahnya
+        var bukti = f.querySelector('[name=buktiTransfer]');
+        bukti.addEventListener('change', function () {
+            var terlaluBesar = bukti.files[0] && bukti.files[0].size > 2 * 1024 * 1024 - 10240;
+            bukti.setCustomValidity(terlaluBesar ? 'Ukuran bukti transfer maksimal 2 MB.' : '');
+            bukti.reportValidity();
+        });
         atur();
     });
 </script>

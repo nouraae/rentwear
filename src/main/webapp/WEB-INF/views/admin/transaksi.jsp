@@ -1,6 +1,6 @@
 <%--
     Document   : transaksi
-    Author     : 
+    Author     : Tiara
 --%>
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
@@ -22,15 +22,23 @@
     <table class="table table-hover align-middle mb-0">
         <tr><th>#</th><th>Pesanan</th><th>Pelanggan</th><th>Metode</th><th>Total</th><th>Status</th><th>Aksi</th></tr>
 
-        <% for (Map<String, Object> t : daftar) { %>
+        <% for (Map<String, Object> t : daftar) {
+               String warna = "LUNAS".equals(t.get("status")) ? "success" : "DITOLAK".equals(t.get("status")) ? "danger" : "warning"; %>
             <tr>
                 <td><%= t.get("id") %></td>
                 <td>#<%= t.get("idSewa") %></td>
                 <td><%= Tampilan.h(t.get("pelanggan")) %></td>
-                <td><%= Tampilan.h(t.get("metode")) %></td>
-                <td>Rp<%= Tampilan.rupiah(t.get("total")) %></td>
-                <td><span class="badge rounded-pill text-bg-warning"><%= Tampilan.h(t.get("statusLabel")) %></span></td>
                 <td>
+                    <%= Tampilan.h(t.get("metode")) %>
+                    <div class="text-muted small"><%= Tampilan.h(t.get("rincian")) %></div>
+                    <% if (Boolean.TRUE.equals(t.get("adaBukti"))) { %>
+                        <a class="small" target="_blank" href="<%= base %>/admin/transaksi/bukti?id=<%= t.get("id") %>">Lihat bukti</a>
+                    <% } %>
+                </td>
+                <td>Rp<%= Tampilan.rupiah(t.get("total")) %></td>
+                <td><span class="badge rounded-pill text-bg-<%= warna %>"><%= Tampilan.h(t.get("statusLabel")) %></span></td>
+                <td>
+                    <a class="btn btn-sm btn-outline-secondary" href="<%= base %>/transaksi/struk?id=<%= t.get("id") %>">Struk</a>
                     <%-- Tombol hanya muncul bila transaksi menunggu verifikasi --%>
                     <% if ("MENUNGGU_VERIFIKASI".equals(t.get("status"))) { %>
                         <form method="post" action="<%= base %>/admin/transaksi/verifikasi?id=<%= t.get("id") %>" style="display:inline">
