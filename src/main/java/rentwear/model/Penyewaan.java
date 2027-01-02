@@ -205,6 +205,7 @@ public class Penyewaan {
     }
 
     private void bacaItem(Connection conn) throws SQLException {
+        Katalog katalog = new Katalog();
         String sql = """
             SELECT id_item, id_produk, ukuran, jumlah, harga_sewa_harian
             FROM item_sewa
@@ -216,7 +217,7 @@ public class Penyewaan {
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
                     daftarItem.add(new ItemSewa(rs.getInt("id_item"), idSewa,
-                        Produk.ambil(rs.getInt("id_produk")), rs.getString("ukuran"),
+                        katalog.cariById(rs.getInt("id_produk")), rs.getString("ukuran"),
                         rs.getInt("jumlah"), rs.getDouble("harga_sewa_harian")));
                 }
             }

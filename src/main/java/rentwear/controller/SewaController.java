@@ -15,6 +15,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import rentwear.exception.BisnisException;
 import rentwear.model.DataPengembalian;
 import rentwear.model.ItemSewa;
+import rentwear.model.Katalog;
 import rentwear.model.PanduanUkuran;
 import rentwear.model.Penyewaan;
 import rentwear.model.Produk;
@@ -44,10 +45,7 @@ public class SewaController extends BaseController {
         if (!cek(req, "Pelanggan")) return alihkan("/login");
 
         int idProduk = bacaAngka(req, "produkId");
-        Produk produk = Produk.ambil(idProduk);
-        if (produk == null) {
-            throw new BisnisException("Produk tidak ditemukan.");
-        }
+        Produk produk = new Katalog().cariById(idProduk);   // BisnisException bila tidak ada
         String halamanProduk = "/produk?id=" + idProduk;
 
         try {
