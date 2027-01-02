@@ -1,7 +1,14 @@
+
 package rentwear.controller;
 
 import java.util.List;
 import java.util.Map;
+import java.time.LocalDate;
+import java.util.TreeMap;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.core.io.Resource;
@@ -15,14 +22,18 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import jakarta.servlet.http.HttpServletRequest;
+
 import rentwear.config.Tampilan;
-import rentwear.dev.DataTiruan;
+import rentwear.config.Koneksi;
 import rentwear.exception.BisnisException;
 import rentwear.model.DataPengembalian;
 import rentwear.model.Penyewaan;
 import rentwear.model.StatusSewa;
 import rentwear.model.Transaksi;
 import rentwear.model.TransferBank;
+import rentwear.model.Produk;
+import rentwear.model.StokProduk;
+
 
 /**
  * Semua halaman Admin dalam satu controller (semua rute diawali /admin, hanya untuk peran Admin).
@@ -211,21 +222,296 @@ public class AdminController extends BaseController {
     //   POST /admin/kalender/stok       ubah stok (parameter id, ukuran, aksi = tambah | kurangi | rusak, jumlah)
     // TODO: Admin.perbaruiStok / tandaiRusak -> StokProduk.tambahStok/kurangiStok/tandaiRusak (jaga tidak negatif);
     //       Admin.lihatKalender(produk) -> daftar JadwalSewa.
+    // Mutiara: kalender penyewaan dan pengelolaan stok per ukuran.
 
     @GetMapping("/kalender")
     public String kalender(HttpServletRequest req) {
         if (!cek(req, "Admin")) return alihkan("/login");
-        req.setAttribute("p", DataTiruan.produk(id(req)));
-        req.setAttribute("jadwal", List.of(Map.of("ukuran", "M", "jumlah", 1, "mulai", "2026-12-20", "selesai", "2026-12-24")));
+
+        int idProduk = id(req);
+        Produk produk = katalogProduk.cariById(idProduk);
+
+        // Mengambil stok produk berdasarkan ukuran.
+        List<Map<String, Object>> stok = new java.util.ArrayList<>();
+
+        String sqlStok = "SELECT id_stok, ukuran, jumlah_total, jumlah_rusak "
+                + "FROM stok_produk "
+                + "WHERE id_produk = ? "
+                + "ORDER BY FIELD(ukuran,'S','M','L','XL','All Size')";
+
+        try (Connection conn = Koneksi.buka();
+             PreparedStatement ps = conn.prepareStatement(sqlStok)) {
+
+            ps.setInt(1, idProduk);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+
+                    StokProduk item = new StokProduk(
+                            rs.getInt("id_stok"),
+                            rs.getString("ukuran"),
+                            rs.getInt("jumlah_total"),
+                            rs.getInt("jumlah_rusak")
+                    );
+
+                    Map<String, Object> row = new java.util.LinkedHashMap<>();
+
+                    row.put("ukuran", item.getUkuran());
+                    row.put("tersedia", item.getJumlahTersedia());
+
+                    stok.add(row);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Gagal mengambil data stok produk.", e
+            );
+        }
+
+        // Mengambil seluruh jadwal penyewaan produk.
+        List<Map<String, Object>> jadwal = new java.util.ArrayList<>();
+
+        String sqlJadwal = "SELECT ukuran, jumlah, tgl_mulai, tgl_selesai "
+                + "FROM jadwal_sewa "
+                + "WHERE id_produk = ? "
+                + "ORDER BY tgl_mulai, ukuran";
+
+        try (Connection conn = Koneksi.buka();
+             PreparedStatement ps = conn.prepareStatement(sqlJadwal)) {
+
+            ps.setInt(1, idProduk);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+
+                    Map<String, Object> row = new java.util.LinkedHashMap<>();
+
+                    row.put("ukuran", rs.getString("ukuran"));
+                    row.put("jumlah", rs.getInt("jumlah"));
+                    row.put("mulai", rs.getDate("tgl_mulai").toLocalDate());
+                    row.put("selesai", rs.getDate("tgl_selesai").toLocalDate());
+
+                    jadwal.add(row);
+                }
+            }
+
+        } catch (SQLException e) {
+            throw new IllegalStateException(
+                    "Gagal mengambil data jadwal penyewaan.", e
+            );
+        }
+
+        // Mengirim data produk dan jadwal ke kalender.jsp.
+        Map<String, Object> dataProduk = new java.util.LinkedHashMap<>();
+
+        dataProduk.put("id", produk.getIdProduk());
+        dataProduk.put("nama", produk.getNama());
+        dataProduk.put("stok", stok);
+
+        req.setAttribute("p", dataProduk);
+        req.setAttribute("jadwal", jadwal);
+
         return tampil(req, "admin/kalender");
     }
 
     @PostMapping("/kalender/stok")
     public String ubahStok(HttpServletRequest req) {
         if (!cek(req, "Admin")) return alihkan("/login");
-        belumJadi(req);
-        return alihkan("/admin/kalender?id=" + req.getParameter("id"));
+
+        String kembali = "/admin/kalender?id=" + req.getParameter("id");
+
+        try {
+            int idProduk = id(req);
+            String ukuran = wajib(req, "ukuran");
+            String aksi = wajib(req, "aksi")
+                    .toLowerCase(java.util.Locale.ROOT);
+
+            int jumlah = Integer.parseInt(wajib(req, "jumlah"));
+
+            if (jumlah <= 0) {
+                throw new BisnisException(
+                        "Jumlah harus lebih dari 0."
+                );
+            }
+
+            String sqlAmbil = "SELECT id_stok, ukuran, jumlah_total, jumlah_rusak "
+                    + "FROM stok_produk "
+                    + "WHERE id_produk = ? AND ukuran = ? "
+                    + "FOR UPDATE";
+
+            try (Connection conn = Koneksi.buka()) {
+
+                conn.setAutoCommit(false);
+
+                try {
+                    StokProduk stok;
+
+                    try (PreparedStatement ps = conn.prepareStatement(sqlAmbil)) {
+
+                        ps.setInt(1, idProduk);
+                        ps.setString(2, ukuran);
+
+                        try (ResultSet rs = ps.executeQuery()) {
+
+                            if (!rs.next()) {
+                                throw new BisnisException(
+                                        "Stok untuk ukuran tersebut tidak ditemukan."
+                                );
+                            }
+
+                            stok = new StokProduk(
+                                    rs.getInt("id_stok"),
+                                    rs.getString("ukuran"),
+                                    rs.getInt("jumlah_total"),
+                                    rs.getInt("jumlah_rusak")
+                            );
+                        }
+                    }
+
+                    // Menjalankan perubahan stok sesuai aksi admin.
+                    switch (aksi) {
+
+                        case "tambah" -> stok.tambahStok(jumlah);
+
+                        case "kurangi" -> {
+                            if (stok.getJumlahTersedia() - jumlah
+                                    < maksimumReservasi(conn, idProduk, ukuran)) {
+
+                                throw new BisnisException(
+                                        "Stok tidak dapat dikurangi karena masih "
+                                        + "dibutuhkan oleh jadwal penyewaan."
+                                );
+                            }
+
+                            stok.kurangiStok(jumlah);
+                        }
+
+                        case "rusak" -> {
+                            if (stok.getJumlahTersedia() - jumlah
+                                    < maksimumReservasi(conn, idProduk, ukuran)) {
+
+                                throw new BisnisException(
+                                        "Stok tidak dapat ditandai rusak karena masih "
+                                        + "dibutuhkan oleh jadwal penyewaan."
+                                );
+                            }
+
+                            stok.tandaiRusak(jumlah);
+                        }
+
+                        default -> throw new BisnisException(
+                                "Aksi stok tidak dikenal."
+                        );
+                    }
+
+                    // Menyimpan perubahan stok ke database.
+                    String sqlUpdate = "UPDATE stok_produk "
+                            + "SET jumlah_total = ?, jumlah_rusak = ? "
+                            + "WHERE id_stok = ?";
+
+                    try (PreparedStatement ps = conn.prepareStatement(sqlUpdate)) {
+
+                        ps.setInt(1, stok.getJumlahTotal());
+                        ps.setInt(2, stok.getJumlahRusak());
+                        ps.setInt(3, stok.getIdStok());
+
+                        ps.executeUpdate();
+                    }
+
+                    conn.commit();
+
+                    pesan(req,
+                            "Stok ukuran " + ukuran
+                            + " berhasil diperbarui."
+                    );
+
+                } catch (SQLException | RuntimeException e) {
+
+                    conn.rollback();
+                    throw e;
+
+                } finally {
+                    conn.setAutoCommit(true);
+                }
+            }
+
+        } catch (NumberFormatException e) {
+
+            galat(req,
+                    "ID dan jumlah harus berupa angka yang valid."
+            );
+
+        } catch (SQLException e) {
+
+            throw new IllegalStateException(
+                    "Gagal memperbarui stok produk.", e
+            );
+
+        } catch (BisnisException | IllegalArgumentException e) {
+
+            galat(req, e.getMessage());
+        }
+
+        return alihkan(kembali);
     }
+
+    // Menghitung jumlah reservasi maksimum yang berlangsung bersamaan.
+    // Digunakan agar stok tidak dikurangi sampai mengganggu penyewaan aktif.
+    private static int maksimumReservasi(
+            Connection conn,
+            int idProduk,
+            String ukuran) throws SQLException {
+
+        String sql = "SELECT jumlah, tgl_mulai, tgl_selesai "
+                + "FROM jadwal_sewa "
+                + "WHERE id_produk = ? AND ukuran = ?";
+
+        Map<LocalDate, Integer> perubahan = new TreeMap<>();
+
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, idProduk);
+            ps.setString(2, ukuran);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                while (rs.next()) {
+
+                    LocalDate mulai = rs.getDate("tgl_mulai").toLocalDate();
+
+                    LocalDate selesai = rs.getDate("tgl_selesai")
+                            .toLocalDate()
+                            .plusDays(1);
+
+                    int jumlah = rs.getInt("jumlah");
+
+                    perubahan.merge(
+                            mulai, jumlah, Integer::sum
+                    );
+
+                    perubahan.merge(
+                            selesai, -jumlah, Integer::sum
+                    );
+                }
+            }
+        }
+
+        int sedangDipesan = 0;
+        int maksimum = 0;
+
+        for (int perubahanHari : perubahan.values()) {
+
+            sedangDipesan += perubahanHari;
+
+            maksimum = Math.max(
+                    maksimum, sedangDipesan
+            );
+        }
+
+        return maksimum;
+    }
+
 
     // ======================= Paket 6 Pembayaran (FR-13) =======================
     // PJ: Tiara. Halaman: admin/transaksi.jsp
