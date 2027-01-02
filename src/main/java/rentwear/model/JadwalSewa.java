@@ -1,3 +1,6 @@
+
+package rentwear.model;
+
 import java.time.LocalDate;
 
 public class JadwalSewa {
@@ -8,8 +11,13 @@ public class JadwalSewa {
     private LocalDate tglMulai;
     private LocalDate tglSelesai;
 
-    public JadwalSewa(int idJadwal, String ukuran, int jumlah,
-                      LocalDate tglMulai, LocalDate tglSelesai) {
+    public JadwalSewa(
+            int idJadwal,
+            String ukuran,
+            int jumlah,
+            LocalDate tglMulai,
+            LocalDate tglSelesai) {
+
         this.idJadwal = idJadwal;
         this.ukuran = ukuran;
         this.jumlah = jumlah;
@@ -57,7 +65,10 @@ public class JadwalSewa {
         this.tglSelesai = tglSelesai;
     }
 
-    public boolean bentrok(LocalDate mulai, LocalDate selesai) {
+    public boolean bentrok(
+            LocalDate mulai,
+            LocalDate selesai) {
+
         return !tglMulai.isAfter(selesai)
                 && !tglSelesai.isBefore(mulai);
     }
